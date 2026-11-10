@@ -1,7 +1,9 @@
 import { ClockIcon, GaugeIcon } from "lucide-react";
 import { StartWorkoutButton } from "@/components/dashboard/start-workout-button";
+import { targetLoadLabel } from "@/lib/training/target-load";
 
 interface TargetSet {
+  set_index: number;
   target_reps_min: number | null;
   target_reps_max: number | null;
   target_rpe: number | null;
@@ -61,13 +63,13 @@ export function TodaysRoutineHero({ routine, daysSinceLastTrained, hasActiveMeso
           </div>
           <div className="flex flex-col gap-2">
             {exercises.slice(0, 3).map((re, i) => {
-              const first = re.target_sets[0];
+              const first = [...re.target_sets].sort((a, b) => a.set_index - b.set_index)[0];
               const reps = first?.target_reps_min != null ? `${first.target_reps_min}${first.target_reps_max != null && first.target_reps_max !== first.target_reps_min ? `–${first.target_reps_max}` : ""}` : "—";
               return (
                 <div key={`${re.exercise_id}-${i}`} className="flex items-center gap-3 rounded-md bg-muted/70 p-3">
                   <span className="flex size-6 shrink-0 items-center justify-center rounded bg-accent text-xs font-semibold text-secondary">{i + 1}</span>
                   <p className="min-w-0 flex-1 text-sm font-medium">{re.exercises?.name ?? "Ejercicio"}</p>
-                  <div className="shrink-0 text-right text-xs"><p className="font-semibold">{re.target_sets.length} × {reps}</p><p className="mt-1 text-muted-foreground">{first?.target_weight_kg != null ? `${first.target_weight_kg} kg` : "Sin carga indicada"}</p></div>
+                  <div className="max-w-[50%] text-right text-xs"><p className="font-semibold">{re.target_sets.length} × {reps}</p><p className="mt-1 text-muted-foreground">{targetLoadLabel(re.target_sets)}</p></div>
                 </div>
               );
             })}

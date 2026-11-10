@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getRoutineScope } from "@/lib/training/routine-scope";
+import { targetLoadLabel } from "@/lib/training/target-load";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
@@ -66,7 +67,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
               {(routine.routine_exercises ?? [])
                 .sort((a, b) => a.order_index - b.order_index)
                 .map((re, i) => {
-                  const sets = (re.target_sets ?? []).sort((a, b) => a.set_index - b.set_index);
+                  const sets = [...(re.target_sets ?? [])].sort((a, b) => a.set_index - b.set_index);
                   const first = sets[0];
                   return (
                     <div key={re.id}>
@@ -84,6 +85,9 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                             {sets.length}x
                             {first?.target_reps_min && `${first.target_reps_min}-${first.target_reps_max ?? first.target_reps_min}`}
                             {first?.target_rpe && ` · RPE ${first.target_rpe}`}
+                          </p>
+                          <p className="mt-1 text-xs font-medium text-foreground">
+                            {targetLoadLabel(sets)}
                           </p>
                         </div>
                       </div>

@@ -551,6 +551,11 @@ function ExerciseBlockCard({
                 {restLabel && `Descanso ${restLabel}`}
               </CardDescription>
             )}
+            <CardDescription className="mt-1 text-xs">
+              {headerTarget?.target_weight_kg != null
+                ? `Carga objetivo: ${headerTarget.target_weight_kg} kg`
+                : "Sin carga programada"}
+            </CardDescription>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -742,12 +747,16 @@ function SetRow({
             inputMode="decimal"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
-            placeholder={defaultWeight || "-"}
+            placeholder={defaultWeight || "Ingresar"}
             className="h-12 w-24 rounded-lg border border-primary/30 bg-card text-center font-mono text-base font-semibold text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
           />
           <span className="font-mono text-xs text-muted-foreground">kg</span>
         </div>
       </div>
+
+      {targetSet?.target_weight_kg == null && (
+        <p className="text-xs text-muted-foreground">Sin carga programada. Ingresa los kg que usarás; registra 0 si no usas carga externa.</p>
+      )}
 
       <div className="flex items-center justify-center gap-5">
         <button
