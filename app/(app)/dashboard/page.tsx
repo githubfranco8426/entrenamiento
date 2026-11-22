@@ -64,6 +64,7 @@ export default async function DashboardPage() {
     { data: bodyMetric },
     { data: routines },
     { data: workouts },
+    { data: todaysWorkout },
     { data: activeMeso },
     { data: weekSets },
     { data: pendingRuns },
@@ -87,6 +88,11 @@ export default async function DashboardPage() {
       .select("id, routine_id, started_at, ended_at, routines(title, day_label)")
       .order("started_at", { ascending: false })
       .limit(5),
+    supabase.from("workouts")
+      .select("id, started_at, ended_at, routines(id, title, day_label, routine_exercises(exercise_id, order_index, notes, exercises(name, thumbnail_url), target_sets(set_index, target_reps_min, target_reps_max, target_rpe, target_weight_kg)))")
+      .gte("started_at", localDayStart(today))
+      .lt("started_at", localDayStart(format(addDays(calendarToday, 1), "yyyy-MM-dd")))
+      .order("started_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("mesocycles").select("*, microcycles(*)").eq("status", "active").maybeSingle(),
     supabase
       .from("set_logs")
@@ -140,7 +146,7 @@ export default async function DashboardPage() {
   const homeToday = /en casa/i.test(readiness?.notes ?? "");
   const homeRoutines = (routines ?? []).filter((r) => /casa|home/i.test(`${r.title} ${r.day_label ?? ""}`));
   const nextRoutine = pickNextRoutine(homeToday && homeRoutines.length ? homeRoutines : routines ?? [], workouts ?? []);
-  const todaysWorkout = (workouts ?? []).find((w) => isSameDay(localCalendarDate(w.started_at), calendarToday));
+  const todaysWorkoutRoutine = todaysWorkout?.routines ?? null;
 
   const daysSinceLastTrained = nextRoutine
     ? (() => {
@@ -315,7 +321,9 @@ export default async function DashboardPage() {
       </div>
 
       <div className="order-1">
-      {todaysWorkout?.ended_at ? (
+      {todaysWorkout && todaysWorkoutRoutine ? (
+        <TodaysRoutineHero routine={todaysWorkoutRoutine} workout={todaysWorkout} daysSinceLastTrained={null} />
+      ) : todaysWorkout?.ended_at ? (
         <div className="flex items-center gap-3 rounded-xl bg-card p-container-padding ring-1 ring-border shadow-(--shadow-panel)">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
             <CheckCircleIcon className="size-5" />
@@ -352,7 +360,6 @@ export default async function DashboardPage() {
         <TodaysRoutineHero
           routine={nextRoutine}
           daysSinceLastTrained={daysSinceLastTrained}
-          hasActiveMeso={!!activeMeso}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
