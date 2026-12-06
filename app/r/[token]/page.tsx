@@ -3,12 +3,13 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { PlayCircleIcon, TimerIcon } from "lucide-react";
+import { TimerIcon } from "lucide-react";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/lib/types/database";
 import { AppLogo } from "@/components/app-logo";
-import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
+import { ExerciseVideo } from "@/components/exercises/exercise-video";
+import { isSafeMediaUrl } from "@/lib/media/video";
 import {
   RoutineSnapshotSchema,
   SHARE_TOKEN_PATTERN,
@@ -77,35 +78,36 @@ export default async function SharedRoutinePage({ params }: { params: Promise<{ 
           const rest = restSummary(exercise.sets);
           const rpe = exercise.sets.find((s) => s.rpe != null)?.rpe;
           return (
-            <li key={i} className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start gap-3">
-                <span className="mt-1 w-5 shrink-0 text-sm font-semibold text-muted-foreground">{i + 1}</span>
-                <ExerciseThumbnail src={exercise.thumbnailUrl} alt={exercise.name} className="size-14 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <h2 className="font-semibold leading-snug">{exercise.name}</h2>
-                  <p className="mt-1 text-lg font-semibold tabular-nums">{setsSummary(exercise.sets)}</p>
-                  <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                    {load && <span>Carga: <span className="font-medium text-foreground">{load}</span></span>}
-                    {rpe != null && <span>RPE {rpe}</span>}
-                    {rest && <span className="inline-flex items-center gap-1"><TimerIcon className="size-3.5" />Descanso {rest}</span>}
+            <li key={i} className="overflow-hidden rounded-2xl border border-border bg-card">
+              {exercise.thumbnailUrl && isSafeMediaUrl(exercise.thumbnailUrl) && (
+                // eslint-disable-next-line @next/next/no-img-element -- imagen subida o enlazada por el entrenador
+                <img src={exercise.thumbnailUrl} alt={`Técnica: ${exercise.name}`} loading={i < 2 ? "eager" : "lazy"} className="max-h-80 w-full bg-muted object-contain" />
+              )}
+              <div className="p-4">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="font-semibold leading-snug">{exercise.name}</h2>
+                    <p className="mt-1 text-lg font-semibold tabular-nums">{setsSummary(exercise.sets)}</p>
+                    <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                      {load && <span>Carga: <span className="font-medium text-foreground">{load}</span></span>}
+                      {rpe != null && <span>RPE {rpe}</span>}
+                      {rest && <span className="inline-flex items-center gap-1"><TimerIcon className="size-3.5" />Descanso {rest}</span>}
+                    </div>
                   </div>
                 </div>
+                {(exercise.notes || exercise.cues.length > 0 || exercise.videoUrl) && (
+                  <div className="mt-3 flex flex-col gap-3 border-t border-border pt-3 text-sm">
+                    {exercise.notes && <p className="whitespace-pre-line">{exercise.notes}</p>}
+                    {exercise.cues.length > 0 && (
+                      <ul className="list-disc space-y-0.5 pl-5 text-muted-foreground">
+                        {exercise.cues.map((cue, j) => <li key={j}>{cue}</li>)}
+                      </ul>
+                    )}
+                    <ExerciseVideo url={exercise.videoUrl} title={exercise.name} />
+                  </div>
+                )}
               </div>
-              {(exercise.notes || exercise.cues.length > 0 || exercise.videoUrl) && (
-                <div className="mt-3 flex flex-col gap-2 border-t border-border pt-3 text-sm">
-                  {exercise.notes && <p className="whitespace-pre-line">{exercise.notes}</p>}
-                  {exercise.cues.length > 0 && (
-                    <ul className="list-disc space-y-0.5 pl-5 text-muted-foreground">
-                      {exercise.cues.map((cue, j) => <li key={j}>{cue}</li>)}
-                    </ul>
-                  )}
-                  {exercise.videoUrl && (
-                    <a href={exercise.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-primary underline-offset-4 hover:underline">
-                      <PlayCircleIcon className="size-4" />Ver cómo se hace
-                    </a>
-                  )}
-                </div>
-              )}
             </li>
           );
         })}

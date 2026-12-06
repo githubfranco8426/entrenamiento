@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { RoutineForm } from "@/components/routines/routine-form";
 import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
+import { ExerciseMediaDialog } from "@/components/exercises/exercise-media-dialog";
 import { ExerciseNoteEditor } from "@/components/routines/exercise-note-editor";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { ShareRoutineButton } from "@/components/routines/share-routine-button";
@@ -23,7 +24,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
 
   const { data: routines } = await supabase
       .from("routines")
-      .select("*, routine_exercises(*, exercises(name, thumbnail_url), target_sets(*))")
+      .select("*, routine_exercises(*, exercises(id, name, thumbnail_url, video_url), target_sets(*))")
       .or(routineScope)
       .order("order_index");
 
@@ -78,11 +79,28 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                       {i > 0 && <Separator className="my-2" />}
                       <div className="flex items-center gap-2.5">
                         <span className="w-5 font-mono text-xs text-muted-foreground">{i + 1}.</span>
-                        <ExerciseThumbnail
-                          src={re.exercises?.thumbnail_url}
-                          alt={re.exercises?.name ?? ""}
-                          className="size-8"
-                        />
+                        {re.exercises ? (
+                          <ExerciseMediaDialog
+                            exerciseId={re.exercises.id}
+                            exerciseName={re.exercises.name}
+                            initialThumbnailUrl={re.exercises.thumbnail_url}
+                            initialVideoUrl={re.exercises.video_url}
+                            trigger={
+                              <button
+                                type="button"
+                                className="relative shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                                aria-label={`Foto y video de ${re.exercises.name}`}
+                              >
+                                <ExerciseThumbnail src={re.exercises.thumbnail_url} alt="" className="size-10" />
+                                {re.exercises.video_url && (
+                                  <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-primary text-[8px] text-primary-foreground" aria-hidden>▶</span>
+                                )}
+                              </button>
+                            }
+                          />
+                        ) : (
+                          <ExerciseThumbnail src={null} alt="" className="size-10" />
+                        )}
                         <div>
                           <p className="text-sm font-medium">{re.exercises?.name}</p>
                           <p className="font-mono text-xs text-muted-foreground">
