@@ -8,6 +8,7 @@ import { RoutineForm } from "@/components/routines/routine-form";
 import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
 import { ExerciseNoteEditor } from "@/components/routines/exercise-note-editor";
 import { DeleteButton } from "@/components/ui/delete-button";
+import { ShareRoutineButton } from "@/components/routines/share-routine-button";
 
 export default async function RoutinesPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
   const { week } = await searchParams;
@@ -42,7 +43,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
       {(routines ?? []).length === 0 && (
         <p className="text-sm text-muted-foreground">
           {(exercises ?? []).length === 0
-            ? "Creá tu primera rutina con \"Nueva rutina\" — vas a poder agregar ejercicios sobre la marcha."
+            ? "Crea tu primera rutina con \"Nueva rutina\": podrás agregar ejercicios sobre la marcha."
             : "Todavía no creaste ninguna rutina."}
         </p>
       )}
@@ -57,11 +58,14 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                 </CardDescription>
                 <CardTitle>{routine.title}</CardTitle>
               </div>
+              <div className="flex items-center gap-1">
+              <ShareRoutineButton routineId={routine.id} routineTitle={routine.title} />
               <DeleteButton
                 endpoint={`/api/routines/${routine.id}`}
                 confirmMessage={`¿Borrar la rutina "${routine.title}"? Esta acción no se puede deshacer.`}
                 successMessage="Rutina borrada"
               />
+              </div>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
               {(routine.routine_exercises ?? [])
