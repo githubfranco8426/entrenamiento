@@ -19,8 +19,8 @@ create index routine_share_links_owner_idx on public.routine_share_links(owner_i
 
 alter table public.routine_share_links enable row level security;
 
--- Solo el dueño ve y gestiona sus enlaces. La lectura pública por token se
--- hace en el servidor con service role (app/r/[token]), nunca desde el cliente.
+-- Solo el dueño ve y gestiona sus enlaces. La lectura pública por token pasa
+-- por get_shared_routine() (más abajo), nunca por acceso directo a la tabla.
 create policy "owner reads share links" on public.routine_share_links
   for select to authenticated using (owner_id = auth.uid());
 create policy "owner creates share links" on public.routine_share_links
