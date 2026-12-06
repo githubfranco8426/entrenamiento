@@ -30,3 +30,11 @@ export const SHIFT_TYPE_LABELS: Record<ShiftType, string> = {
   dia3_post_nocturno_descanso: "Día 3 — Post-nocturno (descanso)",
   dia4_libre: "Día 4 — Libre (entrena)",
 };
+
+/** Etiqueta corta para cabeceras y menú. */
+export const SHIFT_TYPE_SHORT_LABELS: Record<ShiftType, string> = {
+  dia1_diurno: "Día 1 · Diurno · entreno de noche",
+  dia2_nocturno: "Día 2 · Nocturno · entreno antes",
+  dia3_post_nocturno_descanso: "Día 3 · Recuperación",
+  dia4_libre: "Día 4 · Libre · entreno",
+};

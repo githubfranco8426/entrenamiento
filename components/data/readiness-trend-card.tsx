@@ -15,7 +15,7 @@ export function ReadinessTrendCard({ logs }: { logs: ReadinessLog[] }) {
   if (logs.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Todavía no registraste check-ins de readiness. Completá &quot;¿Cómo te sentís hoy?&quot; en el panel
+        Todavía no registraste check-ins de readiness. Completa &quot;¿Cómo te sientes hoy?&quot; en el panel
         para ver tu tendencia acá.
       </p>
     );

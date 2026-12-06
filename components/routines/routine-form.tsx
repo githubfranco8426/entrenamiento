@@ -79,7 +79,7 @@ export function RoutineForm({ exercises: initialExercises }: { exercises: Exerci
     e.preventDefault();
     const validRows = rows.filter((r) => r.exerciseId);
     if (validRows.length === 0) {
-      toast.error("Agregá al menos un ejercicio");
+      toast.error("Agrega al menos un ejercicio");
       return;
     }
 
@@ -150,7 +150,7 @@ export function RoutineForm({ exercises: initialExercises }: { exercises: Exerci
                     onValueChange={(v) => updateRow(index, { exerciseId: v ?? "" })}
                   >
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Elegí un ejercicio" />
+                      <SelectValue placeholder="Elige un ejercicio" />
                     </SelectTrigger>
                     <SelectContent>
                       {exercises.map((ex) => (

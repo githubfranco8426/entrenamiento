@@ -26,7 +26,7 @@ export function StagnationAlert({ exercises }: { exercises: StagnantExercise[] }
         </span>
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-        Se mantuvieron en la misma carga durante varias sesiones. Elegí un solo ajuste antes de la próxima sesión para medir la respuesta.
+        Se mantuvieron en la misma carga durante varias sesiones. Elige un solo ajuste antes de la próxima sesión para medir la respuesta.
       </p>
       <div className="mt-3 flex flex-col gap-2">
         {exercises.map((ex) => (
@@ -50,7 +50,7 @@ export function StagnationAlert({ exercises }: { exercises: StagnantExercise[] }
       <div className="mt-3 flex flex-col gap-3 rounded-lg bg-destructive/7 p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <SlidersHorizontalIcon className="mt-0.5 size-3.5 shrink-0 text-secondary" />
-          <span><strong className="font-semibold text-foreground">Siguiente paso:</strong> sumá una repetición, aplicá una microcarga o reducí una serie.</span>
+          <span><strong className="font-semibold text-foreground">Siguiente paso:</strong> suma una repetición, aplica una microcarga o quita una serie.</span>
         </div>
         <Link
           href="/routines"

@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const formData = await request.formData();
   const file = formData.get("file");
   if (!(file instanceof File) || file.type !== "application/pdf") {
-    return NextResponse.json({ error: "Subí un archivo PDF" }, { status: 400 });
+    return NextResponse.json({ error: "Sube un archivo PDF" }, { status: 400 });
   }
 
   const admin = createAdminClient();

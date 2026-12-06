@@ -196,7 +196,7 @@ export function WorkoutSession({
 
   async function finishWorkout() {
     const duration = Number(durationMinutes);
-    if (!Number.isInteger(duration) || duration < 1 || duration > 720) { toast.error("Ingresá una duración entre 1 y 720 minutos"); return; }
+    if (!Number.isInteger(duration) || duration < 1 || duration > 720) { toast.error("Ingresa una duración entre 1 y 720 minutos"); return; }
     if (finishing) return;
     setFinishing(true);
     try {
@@ -352,7 +352,7 @@ export function WorkoutSession({
               onValueChange={(v) => setAddExerciseId(v ?? "")}
             >
               <SelectTrigger className="w-64">
-                <SelectValue placeholder="Elegí un ejercicio" />
+                <SelectValue placeholder="Elige un ejercicio" />
               </SelectTrigger>
               <SelectContent>
                 {availableExercises.map((ex) => (
@@ -376,7 +376,7 @@ export function WorkoutSession({
               <CheckIcon className="size-5" />
             </div>
             <DialogTitle className="pt-1 text-xl font-bold">¿Finalizar entrenamiento?</DialogTitle>
-            <DialogDescription>Revisá el tiempo real antes de guardar tu sesión.</DialogDescription>
+            <DialogDescription>Revisa el tiempo real antes de guardar tu sesión.</DialogDescription>
           </DialogHeader>
 
           {missingSetCount > 0 ? (
@@ -436,7 +436,7 @@ function DurationField({ value, onChange }: { value: string; onChange: (value: s
         <Input type="number" min="1" max="720" step="1" inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value)} className="h-12 font-mono text-lg font-bold" />
         <span className="pr-2 text-sm text-muted-foreground">minutos</span>
       </div>
-      <span className="text-xs text-muted-foreground">Usá el tiempo que realmente entrenaste, aunque hayas dejado la sesión abierta.</span>
+      <span className="text-xs text-muted-foreground">Usa el tiempo que realmente entrenaste, aunque hayas dejado la sesión abierta.</span>
     </label>
   );
 }
@@ -718,7 +718,7 @@ function SetRow({
     const r = Number(reps);
     const rirValue = Number(rir);
     if (weight === "" || !Number.isFinite(w) || w < 0 || w > 9999 || !Number.isInteger(r) || r < 1 || r > 10000 || rir === "" || !Number.isFinite(rirValue) || rirValue < 0 || rirValue > 5) {
-      toast.error("Completá kg, reps y RIR");
+      toast.error("Completa kg, reps y RIR");
       return;
     }
     const rpeActual = Math.min(10, Math.max(5, 10 - rirValue));
@@ -869,7 +869,7 @@ function DoneSetRow({
     const r = Number(reps);
     const rirValue = Number(rir);
     if (weight === "" || !Number.isFinite(w) || w < 0 || w > 9999 || !Number.isInteger(r) || r < 1 || r > 10000 || rir === "" || !Number.isFinite(rirValue) || rirValue < 0 || rirValue > 5) {
-      toast.error("Completá kg, reps y RIR");
+      toast.error("Completa kg, reps y RIR");
       return;
     }
     const rpeActual = Math.min(10, Math.max(5, 10 - rirValue));
