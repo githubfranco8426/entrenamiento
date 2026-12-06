@@ -11,11 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fetchWithAuthRetry } from "@/lib/supabase/fetch-with-auth-retry";
+import { suggestClientTitle } from "@/lib/sharing/client-title";
 
 interface ShareLink {
   id: string;
   token: string;
   client_name: string | null;
+  title: string | null;
   view_count: number;
   last_viewed_at: string | null;
   revoked_at: string | null;
@@ -24,7 +26,8 @@ interface ShareLink {
 
 const linkUrl = (token: string) => `${window.location.origin}/r/${token}`;
 
-function whatsappUrl(link: ShareLink, routineTitle: string) {
+function whatsappUrl(link: ShareLink, fallbackTitle: string) {
+  const routineTitle = link.title ?? fallbackTitle;
   const greeting = link.client_name ? `Hola ${link.client_name}! ` : "Hola! ";
   const text = `${greeting}Te dejo tu rutina "${routineTitle}": ${linkUrl(link.token)}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -34,6 +37,7 @@ export function ShareRoutineButton({ routineId, routineTitle }: { routineId: str
   const [open, setOpen] = useState(false);
   const [links, setLinks] = useState<ShareLink[] | null>(null);
   const [clientName, setClientName] = useState("");
+  const [title, setTitle] = useState(() => suggestClientTitle(routineTitle));
   const [message, setMessage] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -57,7 +61,7 @@ export function ShareRoutineButton({ routineId, routineTitle }: { routineId: str
     const res = await fetchWithAuthRetry(`/api/routines/${routineId}/share`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clientName, message }),
+      body: JSON.stringify({ clientName, message, title }),
     });
     setCreating(false);
     const body = await res.json().catch(() => ({}));
@@ -65,6 +69,7 @@ export function ShareRoutineButton({ routineId, routineTitle }: { routineId: str
     setLinks((prev) => [body.link, ...(prev ?? [])]);
     setClientName("");
     setMessage("");
+    setTitle(suggestClientTitle(routineTitle));
     await copy(body.link.token);
   }
 
@@ -97,11 +102,15 @@ export function ShareRoutineButton({ routineId, routineTitle }: { routineId: str
           <DialogHeader>
             <DialogTitle>Compartir con un cliente</DialogTitle>
             <DialogDescription>
-              Se crea un enlace con &ldquo;{routineTitle}&rdquo; tal como está hoy. No necesita cuenta y los cambios posteriores a tu plan no lo modifican.
+              Se crea un enlace con esta rutina tal como está hoy. No necesita cuenta y los cambios posteriores a tu plan no lo modifican.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={createLink} className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`title-${routineId}`}>Título que verá el cliente</Label>
+              <Input id={`title-${routineId}`} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={routineTitle} />
+            </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor={`client-${routineId}`}>Nombre del cliente</Label>
               <Input id={`client-${routineId}`} value={clientName} onChange={(e) => setClientName(e.target.value)} maxLength={120} placeholder="Opcional" />
@@ -123,7 +132,10 @@ export function ShareRoutineButton({ routineId, routineTitle }: { routineId: str
             {active.map((link) => (
               <div key={link.id} className="flex flex-col gap-2 rounded-xl border border-border p-3">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate text-sm font-medium">{link.client_name ?? "Sin nombre"}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{link.client_name ?? "Sin nombre"}</p>
+                    {link.title && <p className="truncate text-xs text-muted-foreground">{link.title}</p>}
+                  </div>
                   <p className="shrink-0 text-xs text-muted-foreground">
                     {link.view_count === 0 ? "Sin abrir" : `Abierto ${link.view_count} ${link.view_count === 1 ? "vez" : "veces"}`}
                   </p>

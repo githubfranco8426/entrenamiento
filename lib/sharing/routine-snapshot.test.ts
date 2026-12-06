@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRoutineSnapshot, createShareToken, loadSummary, restSummary, setsSummary, RoutineSnapshotSchema, SHARE_TOKEN_PATTERN } from "./routine-snapshot";
+import { suggestClientTitle, buildRoutineSnapshot, createShareToken, loadSummary, restSummary, setsSummary, RoutineSnapshotSchema, SHARE_TOKEN_PATTERN } from "./routine-snapshot";
 
 const set = (i: number, w: number | null, rest: number | null = 90) => ({ set_index: i, target_reps_min: 8, target_reps_max: 10, target_rpe: 8, target_weight_kg: w, rest_seconds: rest });
 const ex = (name: string) => ({ name, muscle_group: "Pecho", equipment: "Barra", thumbnail_url: null, video_url: null, cues: null });
@@ -40,4 +40,19 @@ it("creates unguessable tokens that match the public route pattern", () => {
   const a = createShareToken(), b = createShareToken();
   expect(a).not.toBe(b);
   expect(SHARE_TOKEN_PATTERN.test(a)).toBe(true);
+});
+
+describe("client title", () => {
+  it("strips internal plan codes but keeps the day and focus", () => {
+    expect(suggestClientTitle("M3 · S3 · Día A — Empuje")).toBe("Día A — Empuje");
+    expect(suggestClientTitle("m1 - s12 | Pierna")).toBe("Pierna");
+    expect(suggestClientTitle("Tren superior")).toBe("Tren superior");
+    expect(suggestClientTitle("M3 · S3 · ")).toBe("M3 · S3 ·");
+  });
+  it("uses the client title in the snapshot and falls back to the routine title", () => {
+    const routine = { title: "M3 · S3 · Día A", day_label: null, routine_exercises: [] };
+    expect(buildRoutineSnapshot(routine, "  Tren superior ").title).toBe("Tren superior");
+    expect(buildRoutineSnapshot(routine, "   ").title).toBe("M3 · S3 · Día A");
+    expect(buildRoutineSnapshot(routine).title).toBe("M3 · S3 · Día A");
+  });
 });

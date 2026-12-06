@@ -6,6 +6,7 @@ import { buildRoutineSnapshot, createShareToken } from "@/lib/sharing/routine-sn
 
 const BodySchema = z.object({
   clientName: z.string().trim().max(120).optional(),
+  title: z.string().trim().max(120).optional(),
   message: z.string().trim().max(1000).optional(),
 });
 
@@ -17,7 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!(await getAuthenticatedUser(supabase))) return NextResponse.json({ error: "No autenticado" }, { status: 401, headers: NO_STORE });
   const { data, error } = await supabase
     .from("routine_share_links")
-    .select("id, token, client_name, view_count, last_viewed_at, revoked_at, created_at")
+    .select("id, token, client_name, title:snapshot->>title, view_count, last_viewed_at, revoked_at, created_at")
     .eq("routine_id", id)
     .order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500, headers: NO_STORE });
@@ -44,7 +45,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .maybeSingle();
   if (error || !routine) return NextResponse.json({ error: "Rutina no encontrada" }, { status: 404, headers: NO_STORE });
 
-  const snapshot = buildRoutineSnapshot(routine);
+  const snapshot = buildRoutineSnapshot(routine, parsed.data.title);
   if (!snapshot.exercises.length) {
     return NextResponse.json({ error: "La rutina no tiene ejercicios para compartir" }, { status: 400, headers: NO_STORE });
   }
@@ -59,7 +60,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       message: parsed.data.message || null,
       snapshot,
     })
-    .select("id, token, client_name, view_count, last_viewed_at, revoked_at, created_at")
+    .select("id, token, client_name, title:snapshot->>title, view_count, last_viewed_at, revoked_at, created_at")
     .single();
   if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500, headers: NO_STORE });
   return NextResponse.json({ link }, { status: 201, headers: NO_STORE });

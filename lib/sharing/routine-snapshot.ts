@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export { suggestClientTitle } from "./client-title";
+
 /** Copia congelada de una rutina tal como se entregó al cliente. */
 export const SharedSetSchema = z.object({
   repsMin: z.number().nullable(),
@@ -57,7 +59,7 @@ interface SourceRoutine {
   }> | null;
 }
 
-export function buildRoutineSnapshot(routine: SourceRoutine): RoutineSnapshot {
+export function buildRoutineSnapshot(routine: SourceRoutine, clientTitle?: string): RoutineSnapshot {
   const exercises = [...(routine.routine_exercises ?? [])]
     .filter((re) => re.exercises)
     .sort((a, b) => a.order_index - b.order_index)
@@ -79,7 +81,7 @@ export function buildRoutineSnapshot(routine: SourceRoutine): RoutineSnapshot {
           restSeconds: s.rest_seconds,
         })),
     }));
-  return { version: 1, title: routine.title, dayLabel: routine.day_label, exercises };
+  return { version: 1, title: clientTitle?.trim() || routine.title, dayLabel: routine.day_label, exercises };
 }
 
 /** "3 × 8–10" o "3 series" si no hay reps programadas. */
