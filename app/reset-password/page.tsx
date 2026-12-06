@@ -36,7 +36,7 @@ export default function ResetPasswordPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Nueva contraseña</CardTitle>
-          <CardDescription>Elegí una contraseña nueva para tu cuenta.</CardDescription>
+          <CardDescription>Elige una contraseña nueva para tu cuenta.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-3">

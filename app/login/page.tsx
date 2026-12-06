@@ -9,29 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Fingerprint, Gauge, Waves, HeartPulse, PlayIcon } from "lucide-react";
+import { PlayIcon } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
-
-const CAPABILITIES = [
-  {
-    icon: Gauge,
-    title: "RPE & RIR Adaptativo",
-    description: "Ajuste dinámico de sobrecarga entre-serie según tu esfuerzo real.",
-    tag: "+0.25 RIR",
-  },
-  {
-    icon: Waves,
-    title: "Periodización Ondulante IA",
-    description: "Macrociclos y microciclos ajustados por fatiga, no solo por fecha.",
-    tag: "DUP/AUTO",
-  },
-  {
-    icon: HeartPulse,
-    title: "Readiness & Fatiga en Vivo",
-    description: "Monitoreo del sistema nervioso central antes de cada sesión.",
-    tag: "VFC · RIR",
-  },
-];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -64,7 +43,7 @@ export default function LoginPage() {
       router.refresh();
       return;
     }
-    toast.success("Cuenta creada. Si tu proyecto requiere confirmación, revisá tu correo.");
+    toast.success("Cuenta creada. Si tu proyecto requiere confirmación, revisa tu correo.");
   }
 
   async function handleForgotPassword(e: React.FormEvent) {
@@ -80,19 +59,10 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-gutter-lg bg-background px-container-padding py-gutter-xl">
-      <div className="relative flex flex-col items-center gap-2 text-center">
-        <div className="relative">
-          <AppLogo className="size-16" />
-          <span className="absolute -bottom-1 -right-1 flex size-3.5">
-            <span className="absolute inline-flex size-full rounded-full bg-emerald-600/15" />
-            <span className="relative inline-flex size-3.5 rounded-full border-2 border-card bg-emerald-600" />
-          </span>
-        </div>
-        <h1 className="font-heading text-2xl font-extrabold uppercase tracking-tight">Entrenamiento</h1>
-        <p className="text-sm text-muted-foreground">Periodización y autoregulación con IA</p>
-        <span className="mt-1 rounded-full bg-primary/15 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
-          Motor neuronal v2.4 · Listo
-        </span>
+      <div className="flex flex-col items-center gap-2 text-center">
+        <AppLogo className="size-16" />
+        <h1 className="font-heading text-2xl font-extrabold tracking-tight">Entrenamiento</h1>
+        <p className="text-sm text-muted-foreground">Tu plan, tus cargas y tu recuperación en un solo lugar.</p>
       </div>
 
       <Card className="w-full max-w-sm">
@@ -102,7 +72,7 @@ export default function LoginPage() {
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-muted-foreground">
                   Si <span className="font-medium text-foreground">{email}</span> tiene una cuenta,
-                  te mandamos un enlace para elegir una contraseña nueva. Revisá tu correo.
+                  te mandamos un enlace para elegir una contraseña nueva. Revisa tu correo.
                 </p>
                 <Button
                   variant="outline"
@@ -117,7 +87,7 @@ export default function LoginPage() {
             ) : (
               <form onSubmit={handleForgotPassword} className="flex flex-col gap-3">
                 <p className="text-sm text-muted-foreground">
-                  Ingresá tu email y te mandamos un enlace para elegir una contraseña nueva.
+                  Ingresa tu email y te mandamos un enlace para elegir una contraseña nueva.
                 </p>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="forgot-email">Email</Label>
@@ -175,16 +145,6 @@ export default function LoginPage() {
                     {loading ? "Cargando..." : mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
                   </Button>
                   {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => toast.info("Acceso biométrico: todavía no disponible")}
-                      className="flex items-center justify-center gap-1.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                    >
-                      <Fingerprint className="size-3.5" />
-                      Acceso biométrico rápido con FaceID
-                    </button>
-                  )}
-                  {mode === "login" && (
                     <Button
                       type="button"
                       variant="ghost"
@@ -201,28 +161,6 @@ export default function LoginPage() {
           )}
         </CardContent>
       </Card>
-
-      <div className="flex w-full max-w-sm flex-col gap-3">
-        <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-          Capacidades de alto rendimiento
-        </p>
-        {CAPABILITIES.map((cap) => (
-          <div
-            key={cap.title}
-            className="flex items-start gap-3 rounded-xl bg-card px-3.5 py-3 ring-1 ring-border"
-          >
-            <cap.icon className="mt-0.5 size-4 shrink-0 text-secondary" />
-            <div className="flex-1">
-              <p className="text-sm font-semibold">{cap.title}</p>
-              <p className="text-xs text-muted-foreground">{cap.description}</p>
-            </div>
-            <span className="whitespace-nowrap font-mono text-[10px] text-secondary">{cap.tag}</span>
-          </div>
-        ))}
-        <p className="pt-2 text-center text-xs italic text-muted-foreground">
-          &ldquo;La fuerza no es contentar; es ciencia y precisión algorítmica.&rdquo;
-        </p>
-      </div>
     </div>
   );
 }

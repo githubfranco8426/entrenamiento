@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
   const body = await request.json().catch(() => ({}));
   const email = (body.email as string | undefined)?.trim().toLowerCase();
-  if (!email) return NextResponse.json({ error: "Ingresá un email" }, { status: 400 });
+  if (!email) return NextResponse.json({ error: "Ingresa un email" }, { status: 400 });
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return NextResponse.json(
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     );
   }
   if (athlete.id === user.id) {
-    return NextResponse.json({ error: "No podés invitarte a vos mismo" }, { status: 400 });
+    return NextResponse.json({ error: "No puedes invitarte a ti mismo" }, { status: 400 });
   }
 
   const { data: existing } = await supabase
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     .eq("athlete_id", athlete.id)
     .maybeSingle();
   if (existing?.status === "active") {
-    return NextResponse.json({ error: "Ya tenés un vínculo activo con este atleta" }, { status: 409 });
+    return NextResponse.json({ error: "Ya tienes un vínculo activo con este atleta" }, { status: 409 });
   }
 
   const { data: link, error: linkError } = await supabase

@@ -38,8 +38,7 @@ export function CoachRequests({ links }: { links: PendingLink[] }) {
       {links.map((link) => (
         <div key={link.id} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2">
           <p className="text-sm">
-            <span className="font-medium">{link.coach_email ?? "Un coach"}</span> te invitó a compartir tu
-            progreso
+            <span className="font-medium">{link.coach_email ?? "Un coach"}</span> solicita acceso a tu resumen: los últimos cinco entrenamientos (fechas y rutina), cantidad de rutinas y series de la semana, y el último registro de energía, horas de sueño, dolor muscular y peso con sus fechas. No se comparten notas ni fotos mediante este resumen. Puedes revocar el acceso en Configuración.
           </p>
           <div className="flex items-center gap-2">
             <Button size="sm" disabled={respondingId === link.id} onClick={() => respond(link.id, "active")}>

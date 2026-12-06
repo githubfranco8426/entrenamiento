@@ -22,7 +22,7 @@ export interface DayMealPlan {
 /** Plan de alimentación por tipo de día — extraído de plan_nutricional_hipertrofia_turnos.pdf (sección 5). */
 export const MEAL_PLAN_BY_SHIFT: Record<ShiftType, DayMealPlan> = {
   dia1_diurno: {
-    label: "Turno diurno (08:00-20:00), entrenás después del trabajo",
+    label: "Turno diurno (08:00-20:00), entrenas después del trabajo",
     meals: [
       { time: "06:30", name: "Desayuno", foods: "Avena 80g + 2 huevos enteros + 3 claras + plátano 120g", kcal: 598, proteinG: 35, carbsG: 84, fatG: 16 },
       { time: "12:30", name: "Almuerzo (en trabajo)", foods: "Pechuga de pollo 220g + arroz blanco 110g crudo + verduras mixtas 150g + aceite de oliva 12g", kcal: 784, proteinG: 61, carbsG: 93, fatG: 16 },
@@ -37,7 +37,7 @@ export const MEAL_PLAN_BY_SHIFT: Record<ShiftType, DayMealPlan> = {
     totalFatG: 68,
   },
   dia2_nocturno: {
-    label: "Turno nocturno (20:00-08:00), entrenás antes de entrar",
+    label: "Turno nocturno (20:00-08:00), entrenas antes de entrar",
     meals: [
       { time: "14:30", name: "Al despertar", foods: "Avena 80g + 2 huevos enteros + 3 claras + plátano 120g", kcal: 598, proteinG: 35, carbsG: 84, fatG: 16 },
       { time: "16:30-17:30", name: "Entrenamiento", foods: "Cafeína 30-40 min antes", kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },
@@ -66,7 +66,7 @@ export const MEAL_PLAN_BY_SHIFT: Record<ShiftType, DayMealPlan> = {
     totalFatG: 65,
   },
   dia4_libre: {
-    label: "Libre, horario normal, entrenás por la mañana",
+    label: "Libre, horario normal, entrenas por la mañana",
     meals: [
       { time: "07:30", name: "Desayuno", foods: "Avena 70g + 2 huevos enteros + 3 claras + plátano 100g", kcal: 540, proteinG: 32, carbsG: 75, fatG: 14 },
       { time: "10:00-11:00", name: "Entrenamiento", foods: "Cafeína 30-40 min antes", kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 },

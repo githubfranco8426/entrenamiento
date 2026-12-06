@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { UsersIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getAuthenticatedUser } from "@/lib/supabase/get-authenticated-user";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CoachInviteForm } from "@/components/coach/coach-invite-form";
@@ -14,10 +15,12 @@ const STATUS_LABELS: Record<string, { label: string; variant: "default" | "secon
 
 export default async function CoachPage() {
   const supabase = await createClient();
-  const { data: links } = await supabase
+  const user = await getAuthenticatedUser(supabase);
+  const { data: links } = user ? await supabase
     .from("coach_athlete_links")
     .select("*")
-    .order("created_at", { ascending: false });
+    .eq("coach_id", user.id)
+    .order("created_at", { ascending: false }) : { data: [] };
 
   const active = (links ?? []).filter((l) => l.status === "active");
   const pending = (links ?? []).filter((l) => l.status === "pending");
@@ -30,7 +33,7 @@ export default async function CoachPage() {
         <div>
           <h1 className="font-heading text-lg font-semibold">Coach</h1>
           <p className="text-sm text-muted-foreground">
-            Gestioná los atletas que compartieron su progreso con vos.
+            Gestiona los atletas que compartieron su progreso contigo.
           </p>
         </div>
       </div>

@@ -314,7 +314,7 @@ export default async function DashboardPage() {
             !todaysWorkout && nextRoutine
               ? readiness
                 ? `Tu check-in permite mantener "${nextRoutine.title}" tal como está planificada.`
-                : `Completá el check-in para confirmar si "${nextRoutine.title}" es adecuada para hoy.`
+                : `Completa el check-in para confirmar si "${nextRoutine.title}" es adecuada para hoy.`
               : null
           }
         />

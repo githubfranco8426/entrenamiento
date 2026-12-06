@@ -10,7 +10,7 @@ import { LogOutIcon } from "lucide-react";
 import { AppLogo } from "@/components/app-logo";
 import { NavigationPending } from "@/components/navigation-pending";
 
-export function AppNav({ email }: { email: string | null }) {
+export function AppNav({ email, shiftLabel }: { email: string | null; shiftLabel: string | null }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
@@ -29,7 +29,7 @@ export function AppNav({ email }: { email: string | null }) {
         </div>
         <div className="flex flex-col">
           <span className="font-heading text-sm font-bold tracking-tight">Entrenamiento</span>
-          <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.18em] text-primary">Precision Athleticism</span>
+          <span className="text-xs text-sidebar-foreground/60">{shiftLabel ?? "Configura tu turno en Ajustes"}</span>
         </div>
       </div>
 
