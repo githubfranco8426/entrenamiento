@@ -8,7 +8,7 @@ import type { Database, Json } from "@/lib/types/database";
 // el service role bypassa RLS porque este endpoint corre sin usuario autenticado.
 export async function GET(request: Request) {
   const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 

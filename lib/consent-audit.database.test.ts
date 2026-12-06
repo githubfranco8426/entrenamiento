@@ -1,0 +1,53 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+it('retains migration and repeated consent evidence and blocks tampering and deletion', async () => {
+  const db = new PGlite();
+  const coach = crypto.randomUUID(), athlete = crypto.randomUUID();
+  try {
+    await db.exec(`create schema auth; create table auth.users(id uuid primary key, email text);
+      create role authenticated; create role anon; create role service_role bypassrls;
+      create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+      grant usage on schema auth, public to authenticated, anon, service_role;
+      alter default privileges in schema public grant all on tables to authenticated, anon, service_role;`);
+    await db.exec(readFileSync('supabase/migrations/0004_coach_athlete_links.sql', 'utf8'));
+    await db.query("insert into auth.users values ($1,'coach@example.com'),($2,'athlete@example.com')", [coach,athlete]);
+    await db.query("insert into coach_athlete_links(coach_id,athlete_id,status,accepted_at) values ($1,$2,'active','2020-01-01T00:00:00Z')", [coach,athlete]);
+    await db.exec(readFileSync('supabase/migrations/20261110120000_coach_consent.sql', 'utf8'));
+    const history = () => db.query<{event_type:string; accepted_at:Date|null}>('select event_type,accepted_at from coach_consent_audit order by event_id');
+    expect((await history()).rows.map(x => x.event_type)).toEqual(['legacy_snapshot','migration_revocation']);
+    await db.exec('begin; set local role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await expect(db.query('delete from coach_athlete_links where coach_id=$1',[coach])).rejects.toThrow();
+    await db.exec('rollback; begin; set local role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await expect(db.query("delete from coach_consent_audit")).rejects.toThrow();
+    await db.exec('rollback; begin; set local role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await db.query("update coach_athlete_links set status='pending' where athlete_id=$1",[athlete]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[athlete]);
+    await db.query("update coach_athlete_links set status='active' where athlete_id=$1",[athlete]);
+    await expect(db.query("update coach_athlete_links set accepted_at='2001-01-01' where athlete_id=$1",[athlete])).rejects.toThrow();
+    await db.exec('rollback; begin; set local role authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await db.query("update coach_athlete_links set status='pending' where athlete_id=$1",[athlete]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[athlete]);
+    await db.query("update coach_athlete_links set status='active' where athlete_id=$1",[athlete]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await db.exec('savepoint metadata');
+    await expect(db.query("update coach_athlete_links set invited_at='2001-01-01' where athlete_id=$1",[athlete])).rejects.toThrow();
+    await db.exec('rollback to savepoint metadata');
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[athlete]);
+    await db.query("update coach_athlete_links set status='revoked' where athlete_id=$1",[athlete]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[coach]);
+    await db.query("update coach_athlete_links set status='pending' where athlete_id=$1",[athlete]);
+    await db.query("select set_config('request.jwt.claim.sub',$1,true)",[athlete]);
+    await db.query("update coach_athlete_links set status='active' where athlete_id=$1",[athlete]);
+    await db.exec('reset role');
+    const rows = (await history()).rows;
+    expect(rows.map(x => x.event_type)).toEqual(['legacy_snapshot','migration_revocation','invited','accepted','revoked','invited','accepted']);
+    expect(new Date(rows[0].accepted_at!).toISOString()).toBe('2020-01-01T00:00:00.000Z');
+    await db.exec('rollback');
+  } finally { await db.close(); }
+}, 30000);

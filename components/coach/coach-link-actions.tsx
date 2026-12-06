@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
-export function RevokeLinkButton({ linkId }: { linkId: string }) {
+export function RevokeLinkButton({ linkId, athlete = false }: { linkId: string; athlete?: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   async function handleRevoke() {
-    if (!window.confirm("¿Revocar este vínculo? El atleta dejará de compartir sus datos con vos.")) return;
+    if (!window.confirm(athlete ? "Revocar el acceso del coach a tus datos?" : "¿Revocar este vínculo? El atleta dejará de compartir sus datos contigo.")) return;
     setLoading(true);
     const res = await fetch(`/api/coach/links/${linkId}`, {
       method: "PATCH",

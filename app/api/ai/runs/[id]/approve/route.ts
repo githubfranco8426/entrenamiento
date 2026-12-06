@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/get-authenticated-user";
 import { PeriodizationDecisionSchema } from "@/lib/ai/schema";
+import { titleForWeek } from "@/lib/training/week-title";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -60,18 +61,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .limit(1)
     .maybeSingle();
 
-  if (currentMicrocycle) {
-    await supabase.from("microcycles").update({ status: "completed" }).eq("id", currentMicrocycle.id);
-  }
-
   let nextMicrocycle;
+  let nextMesocycleToActivate: string | undefined;
 
   if (decision.phaseTransition.shouldTransition && decision.phaseTransition.toPhase) {
     // El macrociclo completo (todos los mesociclos y sus microciclos) se planifica de antemano —
     // ver design/progresion-meso1-resuelta.md. Por eso acá activamos el próximo mesociclo/microciclo
     // que ya existe con status='planned' en vez de crear uno nuevo.
-    await supabase.from("mesocycles").update({ status: "completed" }).eq("id", currentMesocycle.id);
-
     const { data: nextMesocycle } = await supabase
       .from("mesocycles")
       .select("*")
@@ -92,8 +88,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       );
     }
 
-    await supabase.from("mesocycles").update({ status: "active" }).eq("id", nextMesocycle.id);
-
     const { data: firstMicro } = await supabase
       .from("microcycles")
       .select("*")
@@ -109,7 +103,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       );
     }
 
-    await supabase.from("microcycles").update({ status: "active" }).eq("id", firstMicro.id);
+    nextMesocycleToActivate = nextMesocycle.id;
     nextMicrocycle = firstMicro;
   } else {
     // Activar el próximo microciclo ya planificado dentro del mismo mesociclo (no crear uno nuevo).
@@ -130,14 +124,31 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       );
     }
 
-    await supabase.from("microcycles").update({ status: "active" }).eq("id", planned.id);
+
     nextMicrocycle = planned;
   }
 
+  // Las escrituras son independientes: un error posterior puede dejar cambios parciales.
+  if (currentMicrocycle) {
+    const { error } = await supabase.from("microcycles").update({ status: "completed" }).eq("id", currentMicrocycle.id);
+    if (error) return NextResponse.json({ error: `No se pudo completar el microciclo: ${error.message}` }, { status: 500 });
+  }
+  if (nextMesocycleToActivate) {
+    const { error: completeError } = await supabase.from("mesocycles").update({ status: "completed" }).eq("id", currentMesocycle.id);
+    if (completeError) return NextResponse.json({ error: `No se pudo completar el mesociclo; pueden existir cambios parciales: ${completeError.message}` }, { status: 500 });
+    const { error: activateError } = await supabase.from("mesocycles").update({ status: "active" }).eq("id", nextMesocycleToActivate);
+    if (activateError) return NextResponse.json({ error: `No se pudo activar el mesociclo; pueden existir cambios parciales: ${activateError.message}` }, { status: 500 });
+  }
+  const { error: activateError } = await supabase.from("microcycles").update({ status: "active" }).eq("id", nextMicrocycle.id);
+  if (activateError) return NextResponse.json({ error: `No se pudo activar el microciclo; pueden existir cambios parciales: ${activateError.message}` }, { status: 500 });
+
   try {
-    for (const routineTarget of decision.nextMicrocycleTargets) {
-      await reconcileRoutineWithTarget(supabase, user.id, routineTarget);
-    }
+    await applyTargetsToMicrocycle(supabase, user.id, {
+      currentMicrocycleId: currentMicrocycle?.id ?? null,
+      nextMicrocycle: { id: nextMicrocycle.id, week_number: nextMicrocycle.week_number },
+      newMesocycle: Boolean(nextMesocycleToActivate),
+      targets: decision.nextMicrocycleTargets,
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Error desconocido aplicando las rutinas del microciclo";
     await supabase
@@ -162,59 +173,164 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   return NextResponse.json({ run: updatedRun, microcycle: nextMicrocycle });
 }
 
-/**
- * Las rutinas del usuario (Día A/B/C, Casa — Pierna/Tracción, etc.) son fijas y no están ligadas a
- * un microciclo (microcycle_id null) — se reusan semana a semana. Antes esta función creaba una
- * rutina nueva por cada microciclo aprobado, lo que dejaba "Día A — Empuje" y "Push" conviviendo
- * con contenido duplicado. Ahora busca la rutina existente por day_label y ajusta sus target_sets
- * en el lugar; solo crea rutina/ejercicio nuevos si genuinamente no existen todavía.
- *
- * Cada fallo se propaga (en vez de descartarse en silencio) para que el caller marque el run como
- * "error" con el motivo — antes una adaptación semanal podía "aplicarse" con éxito reportado pese a
- * que routine/routine_exercise/target_sets fallaran a mitad de camino.
- */
-async function reconcileRoutineWithTarget(
+type RoutineSnapshot = {
+  id: string;
+  title: string;
+  day_label: string | null;
+  order_index: number;
+  created_at: string;
+  routine_exercises: Array<{
+    id: string;
+    exercise_id: string;
+    order_index: number;
+    notes: string | null;
+    exercises: { name: string } | null;
+    target_sets: Array<{
+      set_index: number;
+      set_type: string;
+      target_reps_min: number | null;
+      target_reps_max: number | null;
+      target_rpe: number | null;
+      target_weight_kg: number | null;
+      rest_seconds: number | null;
+    }>;
+  }>;
+};
+
+const ROUTINE_SNAPSHOT_SELECT =
+  "id, title, day_label, order_index, created_at, routine_exercises(id, exercise_id, order_index, notes, exercises(name), target_sets(set_index, set_type, target_reps_min, target_reps_max, target_rpe, target_weight_kg, rest_seconds))";
+
+const normalize = (value: string | null | undefined) => (value ?? "").trim().toLowerCase();
+
+async function loadRoutines(supabase: SupabaseServerClient, microcycleId: string | null): Promise<RoutineSnapshot[]> {
+  const base = supabase.from("routines").select(ROUTINE_SNAPSHOT_SELECT);
+  const { data, error } = await (microcycleId ? base.eq("microcycle_id", microcycleId) : base.is("microcycle_id", null));
+  if (error) throw new Error(`No se pudieron leer las rutinas: ${error.message}`);
+  return (data ?? []) as unknown as RoutineSnapshot[];
+}
+
+/** Copia una rutina (ejercicios + series objetivo) al microciclo indicado. */
+async function cloneRoutineIntoMicrocycle(
   supabase: SupabaseServerClient,
   userId: string,
-  routineTarget: { dayLabel: string; exercises: ExerciseTarget[] },
-) {
-  const { data: routine } = await supabase
+  source: RoutineSnapshot,
+  microcycle: { id: string; week_number: number },
+  newMesocycle: boolean,
+): Promise<RoutineSnapshot> {
+  const title = titleForWeek(source.title, microcycle.week_number, newMesocycle);
+  const { data: routine, error } = await supabase
     .from("routines")
-    .select("id, routine_exercises(id, order_index, exercises(name))")
-    .ilike("day_label", routineTarget.dayLabel)
-    .maybeSingle();
+    .insert({
+      user_id: userId,
+      title,
+      day_label: source.day_label,
+      order_index: source.order_index,
+      microcycle_id: microcycle.id,
+    })
+    .select("id, created_at")
+    .single();
+  if (error || !routine) throw new Error(`No se pudo copiar la rutina "${title}": ${error?.message ?? "error desconocido"}`);
 
-  if (!routine) {
-    const { data: newRoutine, error: routineError } = await supabase
-      .from("routines")
-      .insert({ user_id: userId, title: routineTarget.dayLabel, day_label: routineTarget.dayLabel, order_index: 99 })
+  const clonedExercises: RoutineSnapshot["routine_exercises"] = [];
+  for (const re of [...source.routine_exercises].sort((a, b) => a.order_index - b.order_index)) {
+    const { data: newRe, error: reError } = await supabase
+      .from("routine_exercises")
+      .insert({ user_id: userId, routine_id: routine.id, exercise_id: re.exercise_id, order_index: re.order_index, notes: re.notes })
       .select("id")
       .single();
-    if (routineError || !newRoutine) {
-      throw new Error(
-        `No se pudo crear la rutina "${routineTarget.dayLabel}": ${routineError?.message ?? "error desconocido"}`,
+    if (reError || !newRe) {
+      throw new Error(`No se pudo copiar "${re.exercises?.name ?? "ejercicio"}": ${reError?.message ?? "error desconocido"}`);
+    }
+    if (re.target_sets.length > 0) {
+      const { error: setsError } = await supabase.from("target_sets").insert(
+        re.target_sets.map((set) => ({ ...set, set_type: set.set_type as never, user_id: userId, routine_exercise_id: newRe.id })),
       );
+      if (setsError) throw new Error(`No se pudieron copiar las series de "${re.exercises?.name ?? "ejercicio"}": ${setsError.message}`);
     }
-    for (const [exIndex, exTarget] of routineTarget.exercises.entries()) {
-      await createRoutineExercise(supabase, userId, newRoutine.id, exIndex, exTarget);
-    }
-    return;
+    clonedExercises.push({ ...re, id: newRe.id });
   }
 
-  const existingExercises = routine.routine_exercises ?? [];
-  let nextOrderIndex =
-    existingExercises.length > 0 ? Math.max(...existingExercises.map((re) => re.order_index)) + 1 : 0;
+  return { ...source, id: routine.id, title, created_at: routine.created_at, routine_exercises: clonedExercises };
+}
 
-  for (const exTarget of routineTarget.exercises) {
-    const match = existingExercises.find(
-      (re) => (re.exercises?.name ?? "").trim().toLowerCase() === exTarget.exerciseName.trim().toLowerCase(),
-    );
+/**
+ * Aplica las cargas aprobadas al microciclo que se activa.
+ *
+ * Cada semana tiene sus propias rutinas ("M3 · S2 · Día A — Empuje", microcycle_id = semana). Al
+ * aprobar se copian las rutinas de la semana que termina a la nueva semana y recién ahí se ajustan
+ * sus target_sets: el historial de cada semana queda intacto y la app muestra solo las rutinas de
+ * la semana activa. Si el usuario no usa rutinas por semana, se ajustan en el lugar las rutinas
+ * sueltas (microcycle_id null), eligiendo la más reciente cuando hay varias con el mismo day_label.
+ *
+ * Antes se buscaba por day_label con maybeSingle(): con duplicados la consulta fallaba, el error se
+ * ignoraba y se creaba otra rutina suelta ("Push", "Legs"…) en cada aprobación.
+ */
+async function applyTargetsToMicrocycle(
+  supabase: SupabaseServerClient,
+  userId: string,
+  args: {
+    currentMicrocycleId: string | null;
+    nextMicrocycle: { id: string; week_number: number };
+    newMesocycle: boolean;
+    targets: Array<{ dayLabel: string; exercises: ExerciseTarget[] }>;
+  },
+) {
+  let routines = await loadRoutines(supabase, args.nextMicrocycle.id);
+  let scopeMicrocycleId: string | null = args.nextMicrocycle.id;
 
-    if (match) {
-      await reconcileTargetSets(supabase, userId, match.id, exTarget);
-    } else {
-      await createRoutineExercise(supabase, userId, routine.id, nextOrderIndex, exTarget);
-      nextOrderIndex += 1;
+  if (routines.length === 0 && args.currentMicrocycleId) {
+    const source = await loadRoutines(supabase, args.currentMicrocycleId);
+    for (const routine of source) {
+      routines.push(await cloneRoutineIntoMicrocycle(supabase, userId, routine, args.nextMicrocycle, args.newMesocycle));
+    }
+  }
+
+  if (routines.length === 0) {
+    routines = await loadRoutines(supabase, null);
+    scopeMicrocycleId = null;
+  }
+
+  for (const routineTarget of args.targets) {
+    const routine = routines
+      .filter((r) => normalize(r.day_label) === normalize(routineTarget.dayLabel))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
+
+    if (!routine) {
+      const { data: newRoutine, error: routineError } = await supabase
+        .from("routines")
+        .insert({
+          user_id: userId,
+          title: routineTarget.dayLabel,
+          day_label: routineTarget.dayLabel,
+          order_index: 99,
+          microcycle_id: scopeMicrocycleId,
+        })
+        .select("id")
+        .single();
+      if (routineError || !newRoutine) {
+        throw new Error(
+          `No se pudo crear la rutina "${routineTarget.dayLabel}": ${routineError?.message ?? "error desconocido"}`,
+        );
+      }
+      for (const [exIndex, exTarget] of routineTarget.exercises.entries()) {
+        await createRoutineExercise(supabase, userId, newRoutine.id, exIndex, exTarget);
+      }
+      continue;
+    }
+
+    let nextOrderIndex =
+      routine.routine_exercises.length > 0 ? Math.max(...routine.routine_exercises.map((re) => re.order_index)) + 1 : 0;
+
+    for (const exTarget of routineTarget.exercises) {
+      const match = routine.routine_exercises.find(
+        (re) => normalize(re.exercises?.name) === normalize(exTarget.exerciseName),
+      );
+      if (match) {
+        await reconcileTargetSets(supabase, userId, match.id, exTarget);
+      } else {
+        await createRoutineExercise(supabase, userId, routine.id, nextOrderIndex, exTarget);
+        nextOrderIndex += 1;
+      }
     }
   }
 }
