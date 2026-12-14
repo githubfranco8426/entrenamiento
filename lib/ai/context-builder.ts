@@ -8,6 +8,7 @@ import type {
 import type {
   DailyReadiness,
   ExercisePerformance,
+  NextPlannedWeek,
   PeriodizationContext,
   RoutineTargetSnapshot,
 } from "@/lib/ai/prompt";
@@ -39,6 +40,8 @@ export async function buildPeriodizationContext(
     .order("week_number", { ascending: false })
     .limit(1)
     .maybeSingle();
+
+  const nextWeek = await findNextPlannedWeek(supabase, mesocycle, microcycle?.week_number ?? 0);
 
   const { data: settings } = await supabase
     .from("user_settings")
@@ -121,12 +124,81 @@ export async function buildPeriodizationContext(
       weekNumber: microcycle?.week_number ?? 1,
       plannedWeeks: mesocycle.planned_weeks,
     },
+    nextWeek,
     currentTargets,
     recentReadiness,
     exercisePerformance,
   };
 
   return { context, mesocycleId: mesocycle.id };
+}
+
+/**
+ * La semana que se activará al aprobar, tal como está planificada (puede ser descarga o el inicio
+ * del próximo mesociclo). Sin esto la IA solo veía "semana 4 de 5" y no sabía que la semana 5 era
+ * de descarga, así que proponía cargas de semana fuerte y sus dayLabel no calzaban con las rutinas.
+ */
+async function findNextPlannedWeek(
+  supabase: SupabaseServerClient,
+  mesocycle: { id: string; name: string; phase: NextPlannedWeek["phase"]; macrocycle_id: string; order_index: number },
+  currentWeekNumber: number,
+): Promise<NextPlannedWeek | null> {
+  const { data: sameMeso } = await supabase
+    .from("microcycles")
+    .select("id, week_number, start_date, end_date, is_deload")
+    .eq("mesocycle_id", mesocycle.id)
+    .eq("status", "planned")
+    .gt("week_number", currentWeekNumber)
+    .order("week_number", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  let micro = sameMeso;
+  let meso: { name: string; phase: NextPlannedWeek["phase"] } = mesocycle;
+  let startsNewMesocycle = false;
+
+  if (!micro) {
+    const { data: nextMeso } = await supabase
+      .from("mesocycles")
+      .select("id, name, phase")
+      .eq("macrocycle_id", mesocycle.macrocycle_id)
+      .eq("status", "planned")
+      .gt("order_index", mesocycle.order_index)
+      .order("order_index", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (!nextMeso) return null;
+
+    const { data: firstMicro } = await supabase
+      .from("microcycles")
+      .select("id, week_number, start_date, end_date, is_deload")
+      .eq("mesocycle_id", nextMeso.id)
+      .order("week_number", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (!firstMicro) return null;
+
+    micro = firstMicro;
+    meso = nextMeso;
+    startsNewMesocycle = true;
+  }
+
+  const { data: routines } = await supabase
+    .from("routines")
+    .select("day_label, title")
+    .eq("microcycle_id", micro.id)
+    .order("order_index", { ascending: true });
+
+  return {
+    mesocycleName: meso.name,
+    phase: meso.phase,
+    weekNumber: micro.week_number,
+    startDate: micro.start_date,
+    endDate: micro.end_date,
+    isDeload: micro.is_deload || meso.phase === "deload",
+    startsNewMesocycle,
+    dayLabels: (routines ?? []).map((r) => r.day_label ?? r.title),
+  };
 }
 
 function averageWeightSince(
