@@ -4,14 +4,17 @@ import { getAuthenticatedUser } from "@/lib/supabase/get-authenticated-user";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { SettingsForm } from "@/components/settings/settings-form";
 import { CoachRequests } from "@/components/coach/coach-requests";
+import { RevokeLinkButton } from "@/components/coach/coach-link-actions";
 import { NutritionPlanCard } from "@/components/settings/nutrition-plan-card";
 
 export default async function SettingsPage() {
   const supabase = await createClient();
-  const [{ data: settings }, { data: pendingCoachLinks }, user, { data: latestWeight }] = await Promise.all([
+  const user = await getAuthenticatedUser(supabase);
+  const [{ data: settings }, { data: pendingCoachLinks }, { data: activeCoachLinks }, { data: latestWeight }] = await Promise.all([
     supabase.from("user_settings").select("*").maybeSingle(),
-    supabase.from("coach_athlete_links").select("id, coach_email").eq("status", "pending"),
-    getAuthenticatedUser(supabase),
+    user ? supabase.from("coach_athlete_links").select("id, coach_email").eq("athlete_id", user.id).eq("status", "pending") : Promise.resolve({ data: [] }),
+    user ? supabase.from("coach_athlete_links").select("id, coach_email").eq("athlete_id", user.id).eq("status", "active") : Promise.resolve({ data: [] }),
+
     supabase
       .from("body_metrics")
       .select("weight_kg")
@@ -48,6 +51,20 @@ export default async function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {activeCoachLinks && activeCoachLinks.length > 0 && (
+        <Card>
+          <CardHeader><CardTitle>Coaches con acceso</CardTitle></CardHeader>
+          <CardContent className="flex flex-col gap-2">
+            {activeCoachLinks.map((link) => (
+              <div key={link.id} className="flex items-center justify-between gap-3">
+                <span className="text-sm">{link.coach_email ?? "Un coach"}</span>
+                <RevokeLinkButton linkId={link.id} athlete />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {pendingCoachLinks && pendingCoachLinks.length > 0 && (
         <Card>

@@ -24,7 +24,7 @@ export default async function DataPage() {
       .from("body_metrics")
       .select("log_date, weight_kg, body_fat_pct")
       .not("weight_kg", "is", null)
-      .order("log_date", { ascending: true })
+      .order("log_date", { ascending: false })
       .limit(90),
     supabase
       .from("workout_exercises")
@@ -125,7 +125,8 @@ export default async function DataPage() {
   const acwr = computeAcwr(dailyLoads);
   const monotony = computeMonotony(dailyLoads);
 
-  const weightPoints = (bodyMetrics ?? [])
+  const chronologicalBodyMetrics = (bodyMetrics ?? []).slice().reverse();
+  const weightPoints = chronologicalBodyMetrics
     .filter((m) => m.weight_kg != null)
     .map((m) => ({ date: m.log_date, weightKg: m.weight_kg as number }));
 
@@ -134,7 +135,7 @@ export default async function DataPage() {
   const weightDelta =
     latestWeight && firstWeight ? Math.round((latestWeight.weightKg - firstWeight.weightKg) * 10) / 10 : null;
 
-  const latestBodyMetric = (bodyMetrics ?? []).filter((m) => m.body_fat_pct != null).at(-1) ?? null;
+  const latestBodyMetric = chronologicalBodyMetrics.filter((m) => m.body_fat_pct != null).at(-1) ?? null;
   const bodyFatPct = latestBodyMetric?.body_fat_pct ?? null;
   const leanMassKg =
     latestWeight && bodyFatPct != null ? Math.round(latestWeight.weightKg * (1 - bodyFatPct / 100) * 10) / 10 : null;
@@ -284,7 +285,7 @@ export default async function DataPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-sm font-semibold uppercase tracking-wide">Progreso visual</CardTitle>
-          <CardDescription>Fotos de progreso — subílas desde el panel junto con tu peso del día.</CardDescription>
+          <CardDescription>Fotos de progreso — súbelas desde el panel junto con tu peso del día.</CardDescription>
         </CardHeader>
         <CardContent>
           <ProgressPhotoGallery photos={photos} />

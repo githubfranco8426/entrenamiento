@@ -5,11 +5,11 @@ export async function enqueue(userId: string, workoutId: string, action: Workout
   const checked = actionSchema.parse(action);
   return changeSession(userId, workoutId, record => {
     if (!record) throw new Error("La sesión todavía no está guardada en este dispositivo.");
-    if (record.queue.some(op => op.action.kind === "finish") && checked.kind !== "reopen") throw new Error("Esperá a sincronizar el cierre antes de seguir editando.");
+    if (record.queue.some(op => op.action.kind === "finish") && checked.kind !== "reopen") throw new Error("Espera a sincronizar el cierre antes de seguir editando.");
     if (checked.kind === "log") {
       if (record.queue.some(op => op.action.kind === "log" && op.action.setId === checked.setId) || record.payload.workout.workout_exercises.some(b => b.set_logs.some(s => s.id === checked.setId))) return record;
       const key = blockIdentity(checked.exerciseId, checked.routineExerciseId);
-      if (draftKey && checked.setIndex < nextSetIndex(record, checked.exerciseId, checked.routineExerciseId)) throw new Error("Esta serie ya se registró. Revisá la siguiente serie.");
+      if (draftKey && checked.setIndex < nextSetIndex(record, checked.exerciseId, checked.routineExerciseId)) throw new Error("Esta serie ya se registró. Revisa la siguiente serie.");
       checked.setIndex = nextSetIndex(record, checked.exerciseId, checked.routineExerciseId);
       record.nextIndexes[key] = checked.setIndex + 1;
     }

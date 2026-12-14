@@ -43,7 +43,7 @@ export function AcwrCard({
     <div className="flex flex-col gap-4">
       {ratio == null ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay suficiente historial (necesitás al menos algunos días de carga en las últimas 4
+          Todavía no hay suficiente historial (necesitas al menos algunos días de carga en las últimas 4
           semanas) para calcular el ACWR.
         </p>
       ) : (

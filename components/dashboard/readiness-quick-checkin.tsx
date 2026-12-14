@@ -108,7 +108,7 @@ export function ReadinessQuickCheckin({
               ¿Cómo llegas hoy?
             </h2>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              Contanos cómo venís y ajustamos la sesión a tu realidad.
+              Cuéntanos cómo vienes y ajustamos la sesión a tu realidad.
             </p>
           </div>
         </div>
@@ -221,7 +221,7 @@ export function ReadinessQuickCheckin({
           <div className="flex min-w-0 flex-col gap-0.5">
             {!initial && (
               <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-secondary">
-                Tu sesión se adapta a vos
+                Tu sesión se adapta a ti
               </span>
             )}
             <p className="text-sm">{aiNote}</p>

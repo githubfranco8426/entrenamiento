@@ -28,7 +28,7 @@ export function ProgressPhotoGallery({ photos }: { photos: ProgressPhoto[] }) {
   if (usable.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Todavía no subiste ninguna foto de progreso. Podés hacerlo desde el Panel, junto al peso del día.
+        Todavía no subiste ninguna foto de progreso. Puedes hacerlo desde el Panel, junto al peso del día.
       </p>
     );
   }
@@ -70,7 +70,7 @@ export function ProgressPhotoGallery({ photos }: { photos: ProgressPhoto[] }) {
         ))}
       </div>
       <p className="text-center text-[11px] text-muted-foreground">
-        Tocá hasta 2 fotos para compararlas lado a lado
+        Toca hasta 2 fotos para compararlas lado a lado
       </p>
     </div>
   );

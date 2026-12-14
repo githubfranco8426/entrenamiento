@@ -14,10 +14,10 @@ export function StartWorkoutButton({ routineId, className, size="sm", label="Ini
   const busy=useRef(false);
   async function handleClick() {
     if(busy.current) return;
-    if(!navigator.onLine) { toast.error("Para iniciar una sesión nueva necesitás conexión. Podés continuar una sesión guardada."); return; }
+    if(!navigator.onLine) { toast.error("Para iniciar una sesión nueva necesitas conexión. Puedes continuar una sesión guardada."); return; }
     busy.current=true;setLoading(true);
     try {
-      if(records.some(r=>r.queue.length)) { await sync(); toast.info("Revisá que tus cambios pendientes estén sincronizados antes de iniciar otra sesión."); return; }
+      if(records.some(r=>r.queue.length)) { await sync(); toast.info("Revisa que tus cambios pendientes estén sincronizados antes de iniciar otra sesión."); return; }
       const active=await fetchWithAuthRetry("/api/workouts?active=true&limit=1");
       if(!active.ok) throw new Error("No se pudo comprobar si hay una sesión abierta.");
       const {workouts}=await active.json();
@@ -34,8 +34,8 @@ export function StartWorkoutButton({ routineId, className, size="sm", label="Ini
     <Button size={size} className={className} onClick={handleClick} disabled={loading}>{loading?"Preparando…":label}</Button>
     <Dialog open={!!existing} onOpenChange={open=>{if(!open)setExisting(null);}}>
       <DialogContent>
-        <DialogTitle>Tenés un entrenamiento abierto</DialogTitle>
-        <DialogDescription>Podés continuarlo o revisar su duración y finalizarlo antes de empezar otro.</DialogDescription>
+        <DialogTitle>Tienes un entrenamiento abierto</DialogTitle>
+        <DialogDescription>Puedes continuarlo o revisar su duración y finalizarlo antes de empezar otro.</DialogDescription>
         <Button onClick={()=>router.push("/workouts/"+existing)}>Continuar entrenamiento</Button>
         <Button variant="outline" onClick={()=>router.push("/workouts/"+existing+"?finish=1")}>Revisar y finalizar</Button>
       </DialogContent>
