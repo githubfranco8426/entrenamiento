@@ -153,3 +153,71 @@ describe("approve copies the finished week's routines", () => {
     expect(tables.microcycles.map((m) => m.status)).toEqual(["completed", "active"]);
   });
 });
+
+describe("approve respects deload and maintenance weeks", () => {
+  const baseTables = (): Record<string, Row[]> => ({
+    ai_periodization_runs: [{ id: "run", status: "pending_review", raw_output: decision, mesocycle_id: "meso" }],
+    mesocycles: [
+      { id: "meso", status: "active", macrocycle_id: "macro", order_index: 2, phase: "intensificacion" },
+      { id: "mant", status: "planned", macrocycle_id: "macro", order_index: 3, phase: "deload" },
+    ],
+    microcycles: [
+      { id: "w5", mesocycle_id: "meso", week_number: 5, status: "active", is_deload: true },
+      { id: "m1", mesocycle_id: "mant", week_number: 1, status: "planned", is_deload: false },
+    ],
+    exercises: [{ id: "bench", name: "Press de Banca (Barra)" }],
+    routines: [
+      { id: "s5-push", title: "M3 · S5 · Día A — Empuje", day_label: "Push", order_index: 0, microcycle_id: "w5", created_at: "2026-12-14" },
+    ],
+    routine_exercises: [{ id: "s5-bench", routine_id: "s5-push", exercise_id: "bench", order_index: 0, notes: null }],
+    target_sets: [0, 1, 2, 3].map((i) => ({
+      id: `ts-${i}`, routine_exercise_id: "s5-bench", set_index: i, set_type: "normal",
+      target_reps_min: 6, target_reps_max: 8, target_rpe: 8.5, target_weight_kg: 85, rest_seconds: 180,
+    })),
+  });
+
+  it("moves to the next planned mesocycle and keeps its pre-loaded routines untouched", async () => {
+    const tables = baseTables();
+    tables.routines.push({ id: "mant-push", title: "Mant · S1 · Día A — Empuje", day_label: "Push", order_index: 0, microcycle_id: "m1", created_at: "2026-12-14" });
+    tables.routine_exercises.push({ id: "mant-bench", routine_id: "mant-push", exercise_id: "bench", order_index: 0, notes: "mantenimiento" });
+    tables.target_sets.push(
+      { id: "mant-0", routine_exercise_id: "mant-bench", set_index: 0, set_type: "warmup", target_reps_min: 8, target_reps_max: 8, target_rpe: 5, target_weight_kg: 50, rest_seconds: 90 },
+      { id: "mant-1", routine_exercise_id: "mant-bench", set_index: 1, set_type: "normal", target_reps_min: 6, target_reps_max: 8, target_rpe: 7, target_weight_kg: 75, rest_seconds: 180 },
+    );
+    const before = JSON.stringify(tables.target_sets.filter((s) => s.routine_exercise_id === "mant-bench"));
+    mocks.client.mockResolvedValue(fakeSupabase(tables));
+    mocks.user.mockResolvedValue({ id: "user" });
+
+    // La IA no marcó el cambio de fase: igual se pasa al mesociclo de mantenimiento ya planificado.
+    const response = await POST(new Request("http://localhost"), { params: Promise.resolve({ id: "run" }) });
+    expect(response.status).toBe(200);
+    expect(tables.microcycles.map((m) => m.status)).toEqual(["completed", "active"]);
+    expect(tables.mesocycles.map((m) => m.status)).toEqual(["completed", "active"]);
+    expect(tables.routines.filter((r) => r.microcycle_id === "m1")).toHaveLength(1);
+    expect(JSON.stringify(tables.target_sets.filter((s) => s.routine_exercise_id === "mant-bench"))).toBe(before);
+  });
+
+  it("caps RPE and never adds sets when a deload week is built by copying", async () => {
+    const tables = baseTables();
+    tables.microcycles = [
+      { id: "w4", mesocycle_id: "meso", week_number: 4, status: "active", is_deload: false },
+      { id: "w5", mesocycle_id: "meso", week_number: 5, status: "planned", is_deload: true },
+    ];
+    tables.routines[0].microcycle_id = "w4";
+    tables.ai_periodization_runs[0].raw_output = {
+      ...decision,
+      nextMicrocycleTargets: [{ dayLabel: "Push", exercises: [{ ...decision.nextMicrocycleTargets[0].exercises[0], targetSets: 6, targetRpe: 9 }] }],
+    };
+    mocks.client.mockResolvedValue(fakeSupabase(tables));
+    mocks.user.mockResolvedValue({ id: "user" });
+
+    const response = await POST(new Request("http://localhost"), { params: Promise.resolve({ id: "run" }) });
+    expect(response.status).toBe(200);
+    const week5 = tables.routines.filter((r) => r.microcycle_id === "w5");
+    expect(week5).toHaveLength(1);
+    const re = tables.routine_exercises.find((r) => r.routine_id === week5[0].id)!;
+    const sets = tables.target_sets.filter((s) => s.routine_exercise_id === re.id);
+    expect(sets).toHaveLength(4);
+    expect(sets.every((s) => s.target_rpe === 7)).toBe(true);
+  });
+});

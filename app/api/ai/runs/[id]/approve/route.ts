@@ -63,8 +63,24 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
   let nextMicrocycle;
   let nextMesocycleToActivate: string | undefined;
+  let nextPhase: string | null = currentMesocycle.phase ?? null;
 
-  if (decision.phaseTransition.shouldTransition && decision.phaseTransition.toPhase) {
+  // Si quedan semanas planificadas en este mesociclo y la IA no pidió cambiar de fase, se activa la
+  // siguiente. Si no queda ninguna, se pasa al próximo mesociclo planificado aunque la IA no lo haya
+  // marcado: es la semana que el contexto le describió (nextWeek) y la que el atleta tiene cargada.
+  const { data: plannedInMeso } = await supabase
+    .from("microcycles")
+    .select("*")
+    .eq("mesocycle_id", currentMesocycle.id)
+    .eq("status", "planned")
+    .gt("week_number", currentMicrocycle?.week_number ?? 0)
+    .order("week_number", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  const wantsTransition = decision.phaseTransition.shouldTransition && Boolean(decision.phaseTransition.toPhase);
+
+  if (wantsTransition || !plannedInMeso) {
     // El macrociclo completo (todos los mesociclos y sus microciclos) se planifica de antemano —
     // ver design/progresion-meso1-resuelta.md. Por eso acá activamos el próximo mesociclo/microciclo
     // que ya existe con status='planned' en vez de crear uno nuevo.
@@ -104,28 +120,11 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     }
 
     nextMesocycleToActivate = nextMesocycle.id;
+    nextPhase = nextMesocycle.phase ?? null;
     nextMicrocycle = firstMicro;
   } else {
     // Activar el próximo microciclo ya planificado dentro del mismo mesociclo (no crear uno nuevo).
-    const { data: planned } = await supabase
-      .from("microcycles")
-      .select("*")
-      .eq("mesocycle_id", currentMesocycle.id)
-      .eq("status", "planned")
-      .gt("week_number", currentMicrocycle?.week_number ?? 0)
-      .order("week_number", { ascending: true })
-      .limit(1)
-      .maybeSingle();
-
-    if (!planned) {
-      return NextResponse.json(
-        { error: "No hay un próximo microciclo planificado en este mesociclo para activar." },
-        { status: 409 },
-      );
-    }
-
-
-    nextMicrocycle = planned;
+    nextMicrocycle = plannedInMeso;
   }
 
   // Las escrituras son independientes: un error posterior puede dejar cambios parciales.
@@ -147,6 +146,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       currentMicrocycleId: currentMicrocycle?.id ?? null,
       nextMicrocycle: { id: nextMicrocycle.id, week_number: nextMicrocycle.week_number },
       newMesocycle: Boolean(nextMesocycleToActivate),
+      isDeload: Boolean(nextMicrocycle.is_deload) || nextPhase === "deload",
       targets: decision.nextMicrocycleTargets,
     });
   } catch (err) {
@@ -272,11 +272,16 @@ async function applyTargetsToMicrocycle(
     currentMicrocycleId: string | null;
     nextMicrocycle: { id: string; week_number: number };
     newMesocycle: boolean;
+    isDeload: boolean;
     targets: Array<{ dayLabel: string; exercises: ExerciseTarget[] }>;
   },
 ) {
   let routines = await loadRoutines(supabase, args.nextMicrocycle.id);
   let scopeMicrocycleId: string | null = args.nextMicrocycle.id;
+
+  // Una semana de descarga o mantenimiento que ya tiene sus rutinas cargadas se respeta tal cual:
+  // la propuesta de la IA queda guardada en el run, pero no pisa series ni cargas armadas a mano.
+  if (args.isDeload && routines.length > 0) return;
 
   if (routines.length === 0 && args.currentMicrocycleId) {
     const source = await loadRoutines(supabase, args.currentMicrocycleId);
@@ -290,7 +295,9 @@ async function applyTargetsToMicrocycle(
     scopeMicrocycleId = null;
   }
 
-  for (const routineTarget of args.targets) {
+  const targets = args.isDeload ? args.targets.map(capForDeload) : args.targets;
+
+  for (const routineTarget of targets) {
     const routine = routines
       .filter((r) => normalize(r.day_label) === normalize(routineTarget.dayLabel))
       .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
@@ -326,13 +333,27 @@ async function applyTargetsToMicrocycle(
         (re) => normalize(re.exercises?.name) === normalize(exTarget.exerciseName),
       );
       if (match) {
-        await reconcileTargetSets(supabase, userId, match.id, exTarget);
+        // En descarga nunca se agregan series respecto de la semana copiada.
+        const target = args.isDeload
+          ? { ...exTarget, targetSets: Math.min(exTarget.targetSets, Math.max(1, match.target_sets.length)) }
+          : exTarget;
+        await reconcileTargetSets(supabase, userId, match.id, target);
       } else {
         await createRoutineExercise(supabase, userId, routine.id, nextOrderIndex, exTarget);
         nextOrderIndex += 1;
       }
     }
   }
+}
+
+const DELOAD_MAX_RPE = 7;
+
+/** Tope de seguridad para semanas de descarga: RPE como máximo 7 aunque la IA proponga más. */
+function capForDeload(routineTarget: { dayLabel: string; exercises: ExerciseTarget[] }) {
+  return {
+    ...routineTarget,
+    exercises: routineTarget.exercises.map((ex) => ({ ...ex, targetRpe: Math.min(ex.targetRpe, DELOAD_MAX_RPE) })),
+  };
 }
 
 async function createRoutineExercise(
