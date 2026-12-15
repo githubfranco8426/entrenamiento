@@ -458,10 +458,32 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["coach_athlete_links"]["Row"]>;
         Relationships: [];
       };
+      routine_share_links: {
+        Row: {
+          id: string;
+          owner_id: string;
+          routine_id: string | null;
+          token: string;
+          client_name: string | null;
+          message: string | null;
+          snapshot: Json;
+          view_count: number;
+          last_viewed_at: string | null;
+          revoked_at: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["routine_share_links"]["Row"]> & {
+          token: string;
+          snapshot: Json;
+        };
+        Update: Partial<Database["public"]["Tables"]["routine_share_links"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: CorrectiveFunctions & {
       save_daily_checkin: { Args: {p:Json}; Returns:Json };
+      get_shared_routine: { Args: { p_token: string; p_count_view?: boolean }; Returns: Json };
       sync_workout: { Args: { p_workout_id: string; p_operation: Json }; Returns: Json };
       start_or_resume_workout: { Args: { p_routine_id?: string | null }; Returns: Json };
       is_active_coach_of: {
