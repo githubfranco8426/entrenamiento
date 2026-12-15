@@ -55,7 +55,7 @@
   margin: 14px 0 20px;
 }
 .correctives h1 em {
-  font-family: var(--font-plus-jakarta-sans, Arial), sans-serif;
+  font-family: var(--font-barlow-condensed, Arial), sans-serif;
   font-weight: 400;
   color: var(--tertiary);
 }

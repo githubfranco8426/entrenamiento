@@ -61,7 +61,7 @@ export default function LoginPage() {
     <div className="flex flex-1 flex-col items-center justify-center gap-gutter-lg bg-background px-container-padding py-gutter-xl">
       <div className="flex flex-col items-center gap-2 text-center">
         <AppLogo className="size-16" />
-        <h1 className="font-heading text-2xl font-extrabold tracking-tight">Entrenamiento</h1>
+        <h1 className="font-heading text-4xl font-extrabold uppercase tracking-wide">Entrenamiento</h1>
         <p className="text-sm text-muted-foreground">Tu plan, tus cargas y tu recuperación en un solo lugar.</p>
       </div>
 

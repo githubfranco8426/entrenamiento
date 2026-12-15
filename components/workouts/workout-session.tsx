@@ -623,6 +623,7 @@ function ExerciseBlockCard({
               status={ended && status === "active" ? "pending" : status}
               loggedSet={loggedSet}
               targetSet={targetSet}
+              weightStep={block.plateIncrementKg}
               editable={!ended}
               onSubmit={(weightKg, reps, rpeActual) => onLogSet(block, weightKg, reps, rpeActual)}
               onUpdate={(weightKg, reps, rpeActual) =>
@@ -654,6 +655,7 @@ function SetRow({
   status,
   loggedSet,
   targetSet,
+  weightStep,
   editable,
   onSubmit,
   onUpdate,
@@ -664,6 +666,7 @@ function SetRow({
   status: "done" | "active" | "pending";
   loggedSet: SetLog | null;
   targetSet: TargetSet | null;
+  weightStep?: number | null;
   editable: boolean;
   onSubmit: (weightKg: number, reps: number, rpeActual: number) => Promise<void>;
   onUpdate: (weightKg: number, reps: number, rpeActual: number) => Promise<void>;
@@ -712,6 +715,13 @@ function SetRow({
     setReps(String(Math.max(1, repsValue + delta)));
   }
 
+  function stepWeight(direction: 1 | -1) {
+    const increment = weightStep && weightStep > 0 ? weightStep : 2.5;
+    const current = Number(weight) || 0;
+    const next = Math.max(0, Math.round((current + direction * increment) * 100) / 100);
+    setWeight(String(next));
+  }
+
   async function handleDone() {
     if (submittingRef.current) return;
     const w = Number(weight);
@@ -732,13 +742,19 @@ function SetRow({
   const selectedRirOption = rir !== "" ? closestRirOption(Number(rir)) : null;
 
   return (
-    <div className="flex flex-col gap-3 border-b border-primary/20 bg-primary/[0.07] p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+    <div className="flex flex-col gap-4 border-b border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">Siguiente serie</span>
-          <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">Set {index + 1}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
+        <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Serie {index + 1}</span>
+        {targetSet?.target_weight_kg != null && (
+          <span className="text-xs text-muted-foreground">Objetivo {targetSet.target_weight_kg} kg</span>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" onClick={() => stepWeight(-1)} aria-label="Bajar carga" className="flex size-14 shrink-0 items-center justify-center rounded-full border border-input bg-muted text-foreground hover:bg-accent active:scale-90">
+          <MinusIcon className="size-6" />
+        </button>
+        <label className="flex min-w-0 flex-col items-center">
           <input
             type="number"
             aria-label="Carga en kilogramos"
@@ -747,67 +763,77 @@ function SetRow({
             inputMode="decimal"
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
-            placeholder={defaultWeight || "Ingresar"}
-            className="h-12 w-24 rounded-lg border border-primary/30 bg-card text-center font-mono text-base font-semibold text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+            placeholder={defaultWeight || "0"}
+            className="h-16 w-full max-w-36 bg-transparent text-center font-heading text-6xl font-extrabold leading-none text-foreground outline-none [appearance:textfield] placeholder:text-muted-foreground focus:text-primary [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           />
-          <span className="font-mono text-xs text-muted-foreground">kg</span>
-        </div>
+          <span className="text-xs text-muted-foreground">kg</span>
+        </label>
+        <button type="button" onClick={() => stepWeight(1)} aria-label="Subir carga" className="flex size-14 shrink-0 items-center justify-center rounded-full border border-input bg-muted text-foreground hover:bg-accent active:scale-90">
+          <PlusIcon className="size-6" />
+        </button>
       </div>
 
       {targetSet?.target_weight_kg == null && (
         <p className="text-xs text-muted-foreground">Sin carga programada. Ingresa los kg que usarás; registra 0 si no usas carga externa.</p>
       )}
 
-      <div className="flex items-center justify-center gap-5">
+      <div className="h-px bg-border" />
+
+      <div className="flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => stepReps(-1)}
           aria-label="Quitar una repetición"
-          className="flex size-12 items-center justify-center rounded-full bg-card text-foreground hover:bg-muted active:scale-90"
+          className="flex size-14 shrink-0 items-center justify-center rounded-full border border-input bg-muted text-foreground hover:bg-accent active:scale-90"
         >
-          <MinusIcon className="size-5" />
+          <MinusIcon className="size-6" />
         </button>
         <div className="flex flex-col items-center">
-          <span className="font-mono text-3xl font-bold tracking-tight text-primary">{reps || "-"}</span>
-          <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">reps</span>
+          <span className="font-heading text-6xl font-extrabold leading-none text-foreground">{reps || "-"}</span>
+          <span className="text-xs text-muted-foreground">reps</span>
         </div>
         <button
           type="button"
           onClick={() => stepReps(1)}
           aria-label="Añadir una repetición"
-          className="flex size-12 items-center justify-center rounded-full bg-card text-primary hover:bg-muted active:scale-90"
+          className="flex size-14 shrink-0 items-center justify-center rounded-full border border-input bg-muted text-foreground hover:bg-accent active:scale-90"
         >
-          <PlusIcon className="size-5" />
+          <PlusIcon className="size-6" />
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        {RIR_OPTIONS.map((opt) => (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => setRir(String(opt.value))}
-            className={cn(
-              "flex flex-col items-center gap-0.5 rounded-lg p-2 text-center transition-colors",
-              selectedRirOption === opt.value ? "bg-primary/15" : "bg-card hover:bg-muted",
-            )}
-          >
-            <span className={cn("font-mono text-sm font-bold", selectedRirOption === opt.value ? "text-primary" : "text-secondary")}>
-              {opt.label}
-            </span>
-            <span className="font-mono text-[10px] text-muted-foreground">{opt.sub}</span>
-          </button>
-        ))}
+      <div className="flex flex-col gap-2">
+        <span className="text-xs text-muted-foreground">¿Cuántas te quedaban?</span>
+        <div className="grid grid-cols-3 gap-2">
+          {RIR_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={selectedRirOption === opt.value}
+              onClick={() => setRir(String(opt.value))}
+              className={cn(
+                "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border p-2 text-center transition-colors",
+                selectedRirOption === opt.value ? "border-2 border-primary bg-primary/10" : "border-input bg-muted hover:bg-accent",
+              )}
+            >
+              <span className={cn("font-heading text-lg font-bold leading-none", selectedRirOption === opt.value ? "text-primary" : "text-foreground")}>
+                {opt.label}
+              </span>
+              <span className="text-[11px] text-muted-foreground">{opt.sub}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <Button
         type="button"
         onClick={handleDone}
         disabled={submitting}
-        className="h-13 w-full gap-2 text-base font-semibold shadow-[0_8px_18px_-10px_rgba(142,163,176,0.9)]"
+        aria-label={`Registrar set ${index + 1} (${reps || "-"} reps @ ${weight || "-"}kg)`}
+        className="h-15 w-full gap-2 rounded-2xl font-heading text-2xl font-extrabold uppercase tracking-wider"
       >
-        <CheckIcon className="size-5" />
-        Registrar set {index + 1} ({reps || "-"} reps @ {weight || "-"}kg)
+        <CheckIcon className="size-6" strokeWidth={3} />
+        Serie hecha
       </Button>
     </div>
   );

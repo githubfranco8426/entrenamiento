@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
-  --font-heading: var(--font-plus-jakarta-sans);
+  --font-heading: var(--font-barlow-condensed);
   --color-tertiary: var(--tertiary);
   --color-tertiary-foreground: var(--tertiary-foreground);
   --color-warning: var(--tertiary);
@@ -71,44 +71,45 @@
 }
 
 :root {
-  /* Precision Athleticism (Stitch): superficies claras, pizarra y azul cobalto. */
-  color-scheme: light;
-  --background: #f8f9ff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #0f172a;
-  --primary-foreground: #ffffff;
-  --secondary: #334155;
-  --secondary-foreground: #ffffff;
-  --tertiary: #2563eb;
-  --tertiary-foreground: #ffffff;
-  --muted: #eff4ff;
-  --muted-foreground: #64748b;
-  --accent: #e5eeff;
-  --accent-foreground: #0f172a;
-  --destructive: #ba1a1a;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #2563eb;
-  --chart-1: #0f172a;
-  --chart-2: #2563eb;
-  --chart-3: #515f74;
-  --chart-4: #0891b2;
-  --chart-5: #b45309;
-  --radius: 0.5rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #334155;
-  --sidebar-primary: #0f172a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: #2563eb;
-  --shadow-panel: 0 1px 3px rgb(15 23 42 / 0.04);
+  /* Turno de noche (opción A, dic 2026): grafito oscuro, un acento naranja,
+     titulares en Barlow Condensed. Pensado para leerse de noche y con una mano. */
+  color-scheme: dark;
+  --background: #0e0e10;
+  --foreground: #f2f1ee;
+  --card: #18181b;
+  --card-foreground: #f2f1ee;
+  --popover: #1c1c1f;
+  --popover-foreground: #f2f1ee;
+  --primary: #ff6a2b;
+  --primary-foreground: #160a04;
+  --secondary: #d4d2cc;
+  --secondary-foreground: #111113;
+  --tertiary: #ffb020;
+  --tertiary-foreground: #111113;
+  --muted: #222226;
+  --muted-foreground: #a3a3a8;
+  --accent: #26262b;
+  --accent-foreground: #f2f1ee;
+  --destructive: #ff5a5f;
+  --destructive-foreground: #160404;
+  --border: #2a2a2e;
+  --input: #3a3a40;
+  --ring: #ff6a2b;
+  --chart-1: #ff6a2b;
+  --chart-2: #f2f1ee;
+  --chart-3: #8ab4ff;
+  --chart-4: #4ade80;
+  --chart-5: #ffb020;
+  --radius: 0.875rem;
+  --sidebar: #141416;
+  --sidebar-foreground: #c9c8c4;
+  --sidebar-primary: #ff6a2b;
+  --sidebar-primary-foreground: #160a04;
+  --sidebar-accent: #222226;
+  --sidebar-accent-foreground: #f2f1ee;
+  --sidebar-border: #26262a;
+  --sidebar-ring: #ff6a2b;
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.02);
 }
 
 @layer base {
@@ -123,7 +124,7 @@
   html {
     @apply font-sans;
   }
-  ::selection { background: #dbe1ff; color: #0f172a; }
+  ::selection { background: #ff6a2b; color: #160a04; }
 }
 
 @keyframes float-orb {

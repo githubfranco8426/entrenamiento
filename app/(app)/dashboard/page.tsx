@@ -14,7 +14,7 @@ import { SettingsIcon, SparklesIcon, ClockIcon, CheckCircleIcon, UtensilsIcon, C
 import { createClient } from "@/lib/supabase/server";
 import { ContinueWorkout } from "@/components/dashboard/continue-workout";
 import { getRoutineScope } from "@/lib/training/routine-scope";
-import { shiftTypeForDate, SHIFT_TYPE_LABELS } from "@/lib/utils/shift-pattern";
+import { shiftTypeForDate, SHIFT_TYPE_LABELS, SHIFT_TYPE_SHORT_LABELS } from "@/lib/utils/shift-pattern";
 import { MEAL_PLAN_BY_SHIFT } from "@/lib/nutrition/plan";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { ReadinessQuickCheckin } from "@/components/dashboard/readiness-quick-checkin";
@@ -214,41 +214,29 @@ export default async function DashboardPage() {
 
   const hour = localHour(now);
   const greeting = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+  const hasShift = Boolean(readiness?.shift_type || settings?.shift_anchor_date);
+  const headline = hasShift ? SHIFT_TYPE_SHORT_LABELS[defaultShiftType].split(" · ").slice(0, 2).join(" · ") : greeting;
 
   return (
     <div className="flex flex-col gap-gutter-lg">
       <ContinueWorkout serverId={openWorkout?.id ?? null} />
-      <section className="relative border-b border-border pb-5 pt-1 sm:pb-6">
-        <div className="flex flex-col gap-gutter-sm">
-        <div className="flex items-center justify-between">
+      <section className="flex items-start justify-between gap-3 pt-1">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-[13px] capitalize text-muted-foreground">{format(calendarToday, "EEEE d 'de' MMMM", { locale: es })}</p>
+          <h1 className="font-heading text-[2.6rem] font-extrabold uppercase leading-[1.05] tracking-wide text-foreground">{headline}</h1>
           {activeMeso ? (
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 text-primary">
-              <SparklesIcon className="size-4" />
-              <span className="font-mono text-[11px] font-bold uppercase tracking-wider">
-                Plan activo
-              </span>
-            </div>
-          ) : (
-            <span />
-          )}
-          <Link
-            href="/settings"
-            className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <SettingsIcon className="size-4" />
-            <span className="sr-only">Ajustes</span>
-          </Link>
+            <p className="text-[13px] text-muted-foreground">
+              {[activeMeso.name, activeMicro ? `Semana ${activeMicro.week_number}` : null, `${PHASE_LABELS[activeMeso.phase] ?? activeMeso.phase}${activeMicro?.is_deload ? " (descarga)" : ""}`].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
         </div>
-        <div className="flex flex-col">
-          <p className="mb-1 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/90">Tu entrenamiento · Hoy</p>
-          <h1 className="font-heading text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{greeting} <span className="text-secondary">·</span> listo para entrenar</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {format(calendarToday, "EEEE d 'de' MMMM", { locale: es })}
-            {activeMeso &&
-              ` · ${PHASE_LABELS[activeMeso.phase] ?? activeMeso.phase}${activeMicro?.is_deload ? " (Descarga)" : ""}${activeMicro ? ` · Semana ${activeMicro.week_number}` : ""}`}
-          </p>
-        </div>
-        </div>
+        <Link
+          href="/settings"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <SettingsIcon className="size-[18px]" />
+          <span className="sr-only">Ajustes</span>
+        </Link>
       </section>
 
       <div className="order-2 flex min-w-0 flex-col gap-3">
