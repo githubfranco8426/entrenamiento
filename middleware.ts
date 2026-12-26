@@ -3,7 +3,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
   const response = await updateSession(request);
-  if (request.nextUrl.pathname.startsWith("/correctivos")) {
+  if (request.nextUrl.pathname.startsWith("/correctivos") || request.nextUrl.pathname.startsWith("/r/")) {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     response.headers.set("Referrer-Policy", "no-referrer");
