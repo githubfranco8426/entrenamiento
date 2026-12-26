@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isWebUrl } from "@/lib/exercises/video-source";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,6 +14,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     cues?: string[] | null;
     biomechanicsNotes?: string | null;
   };
+
+  if ([thumbnailUrl, videoUrl].some((url) => url && !isWebUrl(url))) {
+    return NextResponse.json({ error: "El link debe empezar con https://" }, { status: 400 });
+  }
 
   const { data, error } = await supabase
     .from("exercises")

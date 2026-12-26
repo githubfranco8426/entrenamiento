@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isWebUrl } from "@/lib/exercises/video-source";
 import { getAuthenticatedUser } from "@/lib/supabase/get-authenticated-user";
 
 export async function GET(request: Request) {
@@ -28,6 +29,10 @@ export async function POST(request: Request) {
     thumbnailUrl?: string;
     videoUrl?: string;
   };
+
+  if ([thumbnailUrl, videoUrl].some((url) => url && !isWebUrl(url))) {
+    return NextResponse.json({ error: "El link debe empezar con https://" }, { status: 400 });
+  }
 
   const { data, error } = await supabase
     .from("exercises")

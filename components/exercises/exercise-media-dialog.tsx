@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -15,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { fetchWithAuthRetry } from "@/lib/supabase/fetch-with-auth-retry";
+import { uploadExerciseMedia, videoFileError } from "@/lib/exercises/media-upload";
 import { ImagePlusIcon } from "lucide-react";
 
 interface ExerciseMediaDialogProps {
@@ -24,39 +26,8 @@ interface ExerciseMediaDialogProps {
   initialVideoUrl: string | null;
 }
 
-export function ExerciseMediaDialog({
-  exerciseId,
-  exerciseName,
-  initialThumbnailUrl,
-  initialVideoUrl,
-}: ExerciseMediaDialogProps) {
-  const router = useRouter();
+export function ExerciseMediaDialog(props: ExerciseMediaDialogProps) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [thumbnailUrl, setThumbnailUrl] = useState(initialThumbnailUrl ?? "");
-  const [videoUrl, setVideoUrl] = useState(initialVideoUrl ?? "");
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    const res = await fetch(`/api/exercises/${exerciseId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        thumbnailUrl: thumbnailUrl.trim() || null,
-        videoUrl: videoUrl.trim() || null,
-      }),
-    });
-    setLoading(false);
-    if (!res.ok) {
-      const { error } = await res.json().catch(() => ({ error: "Error desconocido" }));
-      toast.error(error);
-      return;
-    }
-    toast.success("Ejercicio actualizado");
-    setOpen(false);
-    router.refresh();
-  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -64,46 +35,150 @@ export function ExerciseMediaDialog({
         render={
           <Button variant="ghost" size="icon-sm">
             <ImagePlusIcon />
-            <span className="sr-only">Agregar miniatura y ejecución</span>
+            <span className="sr-only">Agregar foto y video</span>
           </Button>
         }
       />
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{exerciseName}</DialogTitle>
-          <DialogDescription>
-            Pegá el link de una imagen de referencia y/o un video de la ejecución (por ejemplo, de
-            YouTube). Quedan a tu criterio — no los completamos automáticamente.
-          </DialogDescription>
+          <DialogTitle className="pr-8 leading-snug">{props.exerciseName}</DialogTitle>
+          <DialogDescription>Sube una foto y un video de la ejecución, o pega un link.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="thumbnail-url">Imagen (miniatura)</Label>
-            <Input
-              id="thumbnail-url"
-              type="url"
-              placeholder="https://..."
-              value={thumbnailUrl}
-              onChange={(e) => setThumbnailUrl(e.target.value)}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="video-url">Video de ejecución</Label>
-            <Input
-              id="video-url"
-              type="url"
-              placeholder="https://youtube.com/..."
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-            />
-          </div>
-          <DialogFooter>
-            <Button type="submit" disabled={loading}>
-              {loading ? "Guardando..." : "Guardar"}
-            </Button>
-          </DialogFooter>
-        </form>
+        <MediaForm {...props} onSaved={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+function MediaForm({
+  exerciseId,
+  initialThumbnailUrl,
+  initialVideoUrl,
+  onSaved,
+}: ExerciseMediaDialogProps & { onSaved: () => void }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState(initialThumbnailUrl ?? "");
+  const [videoUrl, setVideoUrl] = useState(initialVideoUrl ?? "");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const videoError = videoFile && videoFileError(videoFile);
+    if (videoError) {
+      toast.error(videoError);
+      return;
+    }
+    setSaving(true);
+    try {
+      // Se sube recién al guardar: cancelar no deja archivos sueltos.
+      const photo = photoFile ? await uploadExerciseMedia("photo", exerciseId, photoFile) : thumbnailUrl.trim() || null;
+      const video = videoFile ? await uploadExerciseMedia("video", exerciseId, videoFile) : videoUrl.trim() || null;
+      const res = await fetchWithAuthRetry(`/api/exercises/${exerciseId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thumbnailUrl: photo, videoUrl: video }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: "No se pudo guardar" }));
+        throw new Error(error);
+      }
+      toast.success("Ejercicio actualizado");
+      onSaved();
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo guardar");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <MediaField
+        id="photo"
+        label="Foto (miniatura)"
+        accept="image/*"
+        file={photoFile}
+        onFile={setPhotoFile}
+        url={thumbnailUrl}
+        onUrl={setThumbnailUrl}
+        placeholder="o pega el link de una imagen"
+      />
+      <MediaField
+        id="video"
+        label="Video de ejecución"
+        accept="video/mp4,video/quicktime,video/webm"
+        file={videoFile}
+        onFile={setVideoFile}
+        url={videoUrl}
+        onUrl={setVideoUrl}
+        placeholder="o pega un link de YouTube"
+      />
+      <DialogFooter>
+        <Button type="submit" disabled={saving}>
+          {saving ? "Guardando..." : "Guardar"}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+function MediaField({
+  id,
+  label,
+  accept,
+  file,
+  onFile,
+  url,
+  onUrl,
+  placeholder,
+}: {
+  id: "photo" | "video";
+  label: string;
+  accept: string;
+  file: File | null;
+  onFile: (file: File | null) => void;
+  url: string;
+  onUrl: (url: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={`${id}-file`}>{label}</Label>
+      {file && <FilePreview key={`${file.name}-${file.lastModified}`} kind={id} file={file} />}
+      <Input id={`${id}-file`} type="file" accept={accept} onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+      {!file && (
+        <Input
+          type="url"
+          inputMode="url"
+          aria-label={`Link: ${label}`}
+          placeholder={placeholder}
+          value={url}
+          onChange={(e) => onUrl(e.target.value)}
+        />
+      )}
+    </div>
+  );
+}
+
+function FilePreview({ kind, file }: { kind: "photo" | "video"; file: File }) {
+  const [src, setSrc] = useState<string>();
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- la URL temporal solo existe en el navegador y se libera al desmontar
+    setSrc(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!src) return null;
+  const className = "max-h-56 w-full rounded-lg bg-muted object-contain";
+  return kind === "photo" ? (
+    // eslint-disable-next-line @next/next/no-img-element -- vista previa local
+    <img src={src} alt="Vista previa" className={className} />
+  ) : (
+    <video src={src} className={className} muted playsInline controls />
   );
 }
