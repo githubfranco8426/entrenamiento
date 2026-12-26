@@ -177,16 +177,15 @@ export default async function DataPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">Mission Control</p>
-        <h1 className="font-heading text-xl font-bold">Data</h1>
-        <p className="text-sm text-muted-foreground">Readiness, peso corporal y progresión de cargas.</p>
+        <h1 className="font-heading text-2xl font-extrabold">Tu progreso</h1>
+        <p className="text-sm text-muted-foreground">Cómo has descansado, tu peso y cómo avanzan tus cargas.</p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold uppercase tracking-wide">Readiness (últimos 7 días)</CardTitle>
-            <CardDescription>Promedio de sueño, energía y dolor muscular reportados en el check-in diario.</CardDescription>
+            <CardTitle>Cómo has llegado (últimos 7 días)</CardTitle>
+            <CardDescription>Promedio de sueño, energía y dolor muscular que anotaste cada día.</CardDescription>
           </CardHeader>
           <CardContent>
             <ReadinessTrendCard logs={readinessLogs ?? []} />
@@ -195,12 +194,12 @@ export default async function DataPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm font-semibold uppercase tracking-wide">Peso corporal</CardTitle>
+            <CardTitle>Peso corporal</CardTitle>
             {latestWeight && (
               <CardDescription className="font-mono text-lg text-foreground">
                 {latestWeight.weightKg} kg
                 {weightDelta != null && (
-                  <span className={weightDelta <= 0 ? "text-secondary" : "text-destructive"}>
+                  <span className={"text-muted-foreground"}>
                     {" "}
                     ({weightDelta > 0 ? "+" : ""}
                     {weightDelta} kg)
@@ -215,13 +214,13 @@ export default async function DataPage() {
               <div className="grid grid-cols-2 gap-3">
                 {bodyFatPct != null && (
                   <div className="rounded-lg border border-border bg-card p-3">
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">% Grasa</p>
+                    <p className="font-mono text-xs text-muted-foreground">Grasa corporal</p>
                     <p className="font-mono text-lg text-secondary">{bodyFatPct}%</p>
                   </div>
                 )}
                 {leanMassKg != null && (
                   <div className="rounded-lg border border-border bg-card p-3">
-                    <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Masa magra</p>
+                    <p className="font-mono text-xs text-muted-foreground">Masa sin grasa</p>
                     <p className="font-mono text-lg text-primary">{leanMassKg} kg</p>
                   </div>
                 )}
@@ -233,8 +232,8 @@ export default async function DataPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold uppercase tracking-wide">Carga de entrenamiento (ACWR)</CardTitle>
-          <CardDescription>Relación entre tu carga reciente (7 días) y tu carga habitual (4 semanas).</CardDescription>
+          <CardTitle>Carga de entrenamiento</CardTitle>
+          <CardDescription>Compara lo que entrenaste esta semana con lo que haces normalmente.</CardDescription>
         </CardHeader>
         <CardContent>
           <AcwrCard
@@ -252,8 +251,8 @@ export default async function DataPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold uppercase tracking-wide">Plan vs. Real</CardTitle>
-          <CardDescription>Objetivo de esta semana vs. tu último registro, por ejercicio.</CardDescription>
+          <CardTitle>Plan y realidad</CardTitle>
+          <CardDescription>Lo que toca esta semana y lo último que levantaste en cada ejercicio.</CardDescription>
         </CardHeader>
         <CardContent>
           <PlanVsActual rows={planVsActualRows} weekNumber={activeMicro?.week_number ?? null} />
@@ -262,19 +261,19 @@ export default async function DataPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold uppercase tracking-wide">Progression Analytics</CardTitle>
-          <CardDescription>Carga máxima por sesión, ejercicios con más historial.</CardDescription>
+          <CardTitle>Tus cargas en el tiempo</CardTitle>
+          <CardDescription>El peso más alto de cada sesión, en los ejercicios que más repites.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6 lg:grid-cols-2">
           {topExercises.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              Todavía no hay suficiente historial. Necesitás al menos 2 sesiones registradas del mismo
-              ejercicio para ver su progresión acá.
+              Todavía no hay suficiente historial. Necesitas al menos 2 sesiones registradas del mismo
+              ejercicio para ver su progresión aquí.
             </p>
           )}
           {topExercises.map((ex) => (
             <div key={ex.name} className="flex flex-col gap-2 rounded-xl border border-border bg-muted/20 p-3 sm:p-4">
-              <p className="font-mono text-xs uppercase tracking-widest text-secondary">{ex.name}</p>
+              <p className="font-mono text-xs text-secondary">{ex.name}</p>
               <ProgressionChart points={ex.points} />
               <LoadMatrix sessions={ex.sessions.slice(-4)} />
             </div>
@@ -284,8 +283,8 @@ export default async function DataPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-sm font-semibold uppercase tracking-wide">Progreso visual</CardTitle>
-          <CardDescription>Fotos de progreso — súbelas desde el panel junto con tu peso del día.</CardDescription>
+          <CardTitle>Progreso visual</CardTitle>
+          <CardDescription>Fotos de progreso — súbelas desde Hoy junto con tu peso del día.</CardDescription>
         </CardHeader>
         <CardContent>
           <ProgressPhotoGallery photos={photos} />

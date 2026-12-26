@@ -42,7 +42,7 @@ export default async function SettingsPage() {
           </div>
           <div className="flex flex-col">
             <span className="font-heading text-base font-semibold">{user?.email ?? "Atleta"}</span>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+            <span className="font-mono text-xs text-muted-foreground">
               {settings?.experience_years != null
                 ? `${settings.experience_years} años de experiencia`
                 : "Perfil de entrenamiento"}
@@ -90,7 +90,7 @@ export default async function SettingsPage() {
         <CardHeader>
           <CardTitle>Ajustes</CardTitle>
           <CardDescription>
-            La fecha ancla del turno se usa para calcular automáticamente en qué día del ciclo 4x4
+            Con el primer día de tu ciclo la app calcula sola en qué día del ciclo 4x4
             estás cada día.
           </CardDescription>
         </CardHeader>

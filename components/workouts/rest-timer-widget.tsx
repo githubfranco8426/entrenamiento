@@ -27,9 +27,9 @@ function useBreathingPacer(active: boolean) {
     return () => clearInterval(interval);
   }, [active]);
 
-  if (tick < 4) return { label: `Inhalá (${4 - tick}s)`, pct: ((tick + 1) / 4) * 100, tone: "primary" as const };
-  if (tick < 6) return { label: `Retené (${6 - tick}s)`, pct: 100, tone: "secondary" as const };
-  return { label: `Exhalá (${12 - tick}s)`, pct: (1 - (tick - 5) / 6) * 100, tone: "muted" as const };
+  if (tick < 4) return { label: `Inhala (${4 - tick}s)`, pct: ((tick + 1) / 4) * 100, tone: "primary" as const };
+  if (tick < 6) return { label: `Sostén (${6 - tick}s)`, pct: 100, tone: "secondary" as const };
+  return { label: `Exhala (${12 - tick}s)`, pct: (1 - (tick - 5) / 6) * 100, tone: "muted" as const };
 }
 
 export function RestTimerWidget() {
@@ -58,7 +58,7 @@ export function RestTimerWidget() {
               <span className={cn("font-mono text-xl font-bold tabular-nums", done ? "text-primary" : "text-secondary")}>
                 {done ? "¡Listo!" : formatClock(secondsLeft)}
               </span>
-              {label && <span className="truncate text-[11px] text-muted-foreground">{label}</span>}
+              {label && <span className="truncate text-xs text-muted-foreground">{label}</span>}
             </div>
           </button>
           <button
@@ -87,8 +87,8 @@ export function RestTimerWidget() {
               )}
               <span className={cn("relative inline-flex size-2 rounded-full", done ? "bg-primary" : "bg-secondary")} />
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-widest text-primary">
-              {done ? "Descanso completo" : "Recuperación activa"}
+            <span className="font-mono text-xs text-primary">
+              {done ? "Descanso completo" : "Descansando"}
             </span>
           </div>
           <button
@@ -97,11 +97,11 @@ export function RestTimerWidget() {
             className="flex items-center gap-1 rounded bg-muted px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <Minimize2Icon className="size-3.5" />
-            <span className="font-mono text-[10px] uppercase tracking-widest">Minimizar</span>
+            <span className="font-mono text-xs">Minimizar</span>
           </button>
         </div>
 
-        {label && <p className="truncate font-mono text-xs uppercase tracking-widest text-muted-foreground">{label}</p>}
+        {label && <p className="truncate font-mono text-xs text-muted-foreground">{label}</p>}
 
         {/* Big dial */}
         <div className="relative mx-auto my-1 flex size-48 items-center justify-center">
@@ -121,8 +121,8 @@ export function RestTimerWidget() {
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-              {done ? "Iniciá la serie" : "Tiempo restante"}
+            <span className="font-mono text-xs text-muted-foreground">
+              {done ? "Inicia la serie" : "Tiempo restante"}
             </span>
             <span className={cn("font-mono text-4xl font-bold tabular-nums", done ? "text-primary" : "text-foreground")}>
               {formatClock(secondsLeft)}
@@ -139,7 +139,7 @@ export function RestTimerWidget() {
               className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-muted py-2 hover:bg-accent"
             >
               <MinusIcon className="size-3.5" />
-              <span className="font-mono text-xs uppercase tracking-wide">{REST_STEP_DOWN}s</span>
+              <span className="font-mono text-xs">{REST_STEP_DOWN}s</span>
             </button>
             <button
               type="button"
@@ -147,7 +147,7 @@ export function RestTimerWidget() {
               className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-muted py-2 hover:bg-accent"
             >
               <PlusIcon className="size-3.5" />
-              <span className="font-mono text-xs uppercase tracking-wide">{REST_STEP_UP}s</span>
+              <span className="font-mono text-xs">{REST_STEP_UP}s</span>
             </button>
             <button
               type="button"
@@ -163,7 +163,7 @@ export function RestTimerWidget() {
         <button
           type="button"
           onClick={skip}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary py-3 font-mono text-xs font-bold uppercase tracking-wider text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),white_12%)]"
+          className="flex items-center justify-center gap-1.5 rounded-lg bg-primary py-3 font-mono text-xs font-bold text-primary-foreground hover:bg-[color-mix(in_oklch,var(--primary),white_12%)]"
         >
           {done ? "Iniciar serie" : "Terminar descanso"}
         </button>
@@ -173,13 +173,13 @@ export function RestTimerWidget() {
           <div className="grid grid-cols-3 gap-1.5">
             {nextSet.weightKg != null && (
               <div className="flex flex-col items-center rounded-lg bg-muted px-2 py-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Carga</span>
+                <span className="font-mono text-xs text-muted-foreground">Carga</span>
                 <span className="font-mono text-sm font-semibold">{nextSet.weightKg}kg</span>
               </div>
             )}
             {nextSet.repsMin != null && (
               <div className="flex flex-col items-center rounded-lg bg-muted px-2 py-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Reps</span>
+                <span className="font-mono text-xs text-muted-foreground">Reps</span>
                 <span className="font-mono text-sm font-semibold">
                   {nextSet.repsMin}
                   {nextSet.repsMax && nextSet.repsMax !== nextSet.repsMin ? `-${nextSet.repsMax}` : ""}
@@ -188,7 +188,7 @@ export function RestTimerWidget() {
             )}
             {nextSet.rir != null && (
               <div className="flex flex-col items-center rounded-lg bg-muted px-2 py-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">RIR</span>
+                <span className="font-mono text-xs text-muted-foreground">Reps a guardar</span>
                 <span className="font-mono text-sm font-semibold text-primary">{nextSet.rir}</span>
               </div>
             )}
@@ -199,10 +199,10 @@ export function RestTimerWidget() {
         {!done && (
           <div className="rounded-lg bg-muted px-3 py-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Respiración guiada</span>
+              <span className="font-mono text-xs text-muted-foreground">Respiración guiada</span>
               <span
                 className={cn(
-                  "font-mono text-[10px] font-semibold uppercase",
+                  "font-mono text-xs font-semibold",
                   breath.tone === "primary" && "text-primary",
                   breath.tone === "secondary" && "text-secondary",
                   breath.tone === "muted" && "text-muted-foreground",

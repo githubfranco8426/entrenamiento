@@ -23,7 +23,7 @@ export default async function NutritionMenuPage() {
         <Link href="/nutricion" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon className="size-4" /> Nutrición
         </Link>
-        <h1 className="mt-2 font-heading text-xl font-bold">Menú de hoy</h1>
+        <h1 className="mt-2 font-heading text-2xl font-extrabold">Menú de hoy</h1>
         <p className="text-sm text-muted-foreground">{SHIFT_TYPE_LABELS[shiftType]}</p>
       </div>
 
@@ -32,12 +32,12 @@ export default async function NutritionMenuPage() {
           <Card key={`${meal.time}-${meal.name}`}>
             <CardContent className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs uppercase tracking-widest text-primary">{meal.time}</span>
+                <span className="font-mono text-xs text-primary">{meal.time}</span>
                 <span className="text-sm font-semibold">{meal.name}</span>
               </div>
               <p className="text-sm text-muted-foreground">{meal.foods}</p>
               {meal.kcal > 0 && (
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-xs text-muted-foreground">
                   {meal.kcal} kcal · {meal.proteinG}g prote · {meal.carbsG}g carbos · {meal.fatG}g grasas
                 </p>
               )}
@@ -47,7 +47,7 @@ export default async function NutritionMenuPage() {
       </div>
 
       <div>
-        <h2 className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        <h2 className="mb-2 font-mono text-xs font-semibold text-muted-foreground">
           Alternativas si falta algo
         </h2>
         <div className="flex flex-col gap-2">

@@ -39,7 +39,7 @@ export function syncSession(userId: string, workoutId: string, transport: Transp
       const body = await response.json().catch(() => ({}));
       if (!response.ok) {
         await changeSession(userId, workoutId, current => {
-          if (current?.queue[0]?.id === op.id) current.issue = { message: response.status === 401 ? "Iniciá sesión de nuevo para sincronizar. Tus series siguen guardadas." : body.error ?? "No se pudo sincronizar. Reintentá cuando haya conexión.", conflict: response.status === 409 || response.status === 400 || response.status === 404 };
+          if (current?.queue[0]?.id === op.id) current.issue = { message: response.status === 401 ? "Inicia sesión de nuevo para sincronizar. Tus series siguen guardadas." : body.error ?? "No se pudo sincronizar. Reintenta cuando haya conexión.", conflict: response.status === 409 || response.status === 400 || response.status === 404 };
           return current;
         });
         return;

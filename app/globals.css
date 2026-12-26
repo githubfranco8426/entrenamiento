@@ -2,14 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
-  --font-heading: var(--font-barlow-condensed);
+  --font-mono: var(--font-inter);
+  --font-heading: var(--font-nunito);
   --color-tertiary: var(--tertiary);
   --color-tertiary-foreground: var(--tertiary-foreground);
   --color-warning: var(--tertiary);
@@ -71,45 +71,85 @@
 }
 
 :root {
-  /* Turno de noche (opción A, dic 2026): grafito oscuro, un acento naranja,
-     titulares en Barlow Condensed. Pensado para leerse de noche y con una mano. */
-  color-scheme: dark;
-  --background: #0e0e10;
-  --foreground: #f2f1ee;
-  --card: #18181b;
-  --card-foreground: #f2f1ee;
-  --popover: #1c1c1f;
-  --popover-foreground: #f2f1ee;
-  --primary: #ff6a2b;
-  --primary-foreground: #160a04;
-  --secondary: #d4d2cc;
-  --secondary-foreground: #111113;
-  --tertiary: #ffb020;
-  --tertiary-foreground: #111113;
-  --muted: #222226;
-  --muted-foreground: #a3a3a8;
-  --accent: #26262b;
-  --accent-foreground: #f2f1ee;
-  --destructive: #ff5a5f;
-  --destructive-foreground: #160404;
-  --border: #2a2a2e;
-  --input: #3a3a40;
-  --ring: #ff6a2b;
-  --chart-1: #ff6a2b;
-  --chart-2: #f2f1ee;
-  --chart-3: #8ab4ff;
-  --chart-4: #4ade80;
-  --chart-5: #ffb020;
+  /* Salvia y crema: paleta clara para el día. El verde se reserva para lo que se toca. */
+  color-scheme: light dark;
+  --background: #f7f4ec;
+  --foreground: #23312d;
+  --card: #ffffff;
+  --card-foreground: #23312d;
+  --popover: #ffffff;
+  --popover-foreground: #23312d;
+  --primary: #1f6f5c;
+  --primary-foreground: #ffffff;
+  --secondary: #46605a;
+  --secondary-foreground: #ffffff;
+  --tertiary: #8a5600;
+  --tertiary-foreground: #ffffff;
+  --muted: #eaf1ec;
+  --muted-foreground: #55645f;
+  --accent: #dfeae3;
+  --accent-foreground: #23312d;
+  --destructive: #b23a31;
+  --destructive-foreground: #ffffff;
+  --border: #dcd9ce;
+  --input: #8b9691;
+  --ring: #1f6f5c;
+  --chart-1: #1f6f5c;
+  --chart-2: #46605a;
+  --chart-3: #3559b8;
+  --chart-4: #3b7a2a;
+  --chart-5: #8a5600;
+  --sidebar: #fffdf8;
+  --sidebar-foreground: #3d4d48;
+  --sidebar-primary: #1f6f5c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf1ec;
+  --sidebar-accent-foreground: #23312d;
+  --sidebar-border: #dcd9ce;
+  --sidebar-ring: #1f6f5c;
+  --shadow-panel: 0 1px 2px rgb(35 49 45 / 0.06);
   --radius: 0.875rem;
-  --sidebar: #141416;
-  --sidebar-foreground: #c9c8c4;
-  --sidebar-primary: #ff6a2b;
-  --sidebar-primary-foreground: #160a04;
-  --sidebar-accent: #222226;
-  --sidebar-accent-foreground: #f2f1ee;
-  --sidebar-border: #26262a;
-  --sidebar-ring: #ff6a2b;
-  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.02);
+}
+
+/* Noche suave: misma familia de verdes sobre azul noche, según el modo oscuro del teléfono. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #182130;
+    --foreground: #eef2f6;
+    --card: #222d3f;
+    --card-foreground: #eef2f6;
+    --popover: #28344a;
+    --popover-foreground: #eef2f6;
+    --primary: #8ad9bb;
+    --primary-foreground: #0f2a22;
+    --secondary: #b9c8d8;
+    --secondary-foreground: #182130;
+    --tertiary: #f3c677;
+    --tertiary-foreground: #2a1d04;
+    --muted: #2d3b51;
+    --muted-foreground: #b0bccb;
+    --accent: #354560;
+    --accent-foreground: #eef2f6;
+    --destructive: #ff9c92;
+    --destructive-foreground: #33100c;
+    --border: #37465e;
+    --input: #73839b;
+    --ring: #8ad9bb;
+    --chart-1: #8ad9bb;
+    --chart-2: #b9c8d8;
+    --chart-3: #9fbcff;
+    --chart-4: #a5d68c;
+    --chart-5: #f3c677;
+    --sidebar: #1c2637;
+    --sidebar-foreground: #ccd6e2;
+    --sidebar-primary: #8ad9bb;
+    --sidebar-primary-foreground: #0f2a22;
+    --sidebar-accent: #2d3b51;
+    --sidebar-accent-foreground: #eef2f6;
+    --sidebar-border: #37465e;
+    --sidebar-ring: #8ad9bb;
+    --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.03);
+  }
 }
 
 @layer base {
@@ -124,7 +164,7 @@
   html {
     @apply font-sans;
   }
-  ::selection { background: #ff6a2b; color: #160a04; }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
 }
 
 @keyframes float-orb {

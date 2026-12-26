@@ -135,7 +135,7 @@ export function ReadinessForm({
       </div>
 
       <div className="flex items-center justify-between rounded-lg border px-3 py-2">
-        <Label htmlFor="will-train">¿Entrenás hoy?</Label>
+        <Label htmlFor="will-train">¿Entrenas hoy?</Label>
         <Switch
           id="will-train"
           checked={willTrain}

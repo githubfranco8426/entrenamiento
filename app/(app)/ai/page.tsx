@@ -28,14 +28,14 @@ export default async function AiPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
             <SparklesIcon className="size-4 text-secondary" />
-            <h1 className="font-heading text-lg font-semibold">Prescripción Clínica & Periodización IA</h1>
+            <h1 className="font-heading text-2xl font-extrabold">Propuestas de la IA</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Genera una propuesta para el próximo microciclo a partir de tu readiness, ficha clínica y desempeño real.
+            Pide una propuesta para tu próxima semana según cómo llegas, tu ficha y lo que has entrenado.
           </p>
         </div>
         <GenerateButton />

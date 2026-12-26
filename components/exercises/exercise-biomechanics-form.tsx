@@ -67,7 +67,7 @@ export function ExerciseBiomechanicsForm({
     const saved = await saveDetails(cues, biomechanicsNotes);
     setGenerating(false);
     if (saved) {
-      toast.success("Detalle biomecánico generado y guardado");
+      toast.success("Indicaciones creadas y guardadas");
       router.refresh();
     }
   }
@@ -84,7 +84,7 @@ export function ExerciseBiomechanicsForm({
     const saved = await saveDetails(cues, notes);
     setLoading(false);
     if (saved) {
-      toast.success("Detalle biomecánico guardado");
+      toast.success("Indicaciones guardadas");
       router.refresh();
     }
   }
@@ -114,7 +114,7 @@ export function ExerciseBiomechanicsForm({
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="ex-biomechanics">Notas biomecánicas</Label>
+        <Label htmlFor="ex-biomechanics">Notas de técnica</Label>
         <Textarea
           id="ex-biomechanics"
           rows={4}
@@ -124,7 +124,7 @@ export function ExerciseBiomechanicsForm({
         />
       </div>
       <Button type="submit" disabled={loading} className="self-start">
-        {loading ? "Guardando..." : "Guardar detalle biomecánico"}
+        {loading ? "Guardando..." : "Guardar indicaciones"}
       </Button>
     </form>
   );

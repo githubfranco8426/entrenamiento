@@ -22,7 +22,7 @@ export function ActivateMesocycleButton({ mesocycleId }: { mesocycleId: string }
       toast.error(error);
       return;
     }
-    toast.success("Mesociclo activado");
+    toast.success("Bloque activado");
     router.refresh();
   }
 

@@ -41,7 +41,7 @@ export function MacrocycleForm() {
       toast.error(error);
       return;
     }
-    toast.success("Macrociclo creado");
+    toast.success("Plan creado");
     setName("");
     setGoal("");
     setOpen(false);
@@ -50,10 +50,10 @@ export function MacrocycleForm() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm"><PlusIcon /> Nuevo macrociclo</Button>} />
+      <DialogTrigger render={<Button size="sm"><PlusIcon /> Nuevo plan</Button>} />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nuevo macrociclo</DialogTitle>
+          <DialogTitle>Nuevo plan</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
@@ -76,7 +76,7 @@ export function MacrocycleForm() {
           </div>
           <DialogFooter>
             <Button type="submit" disabled={loading}>
-              {loading ? "Creando..." : "Crear macrociclo"}
+              {loading ? "Creando..." : "Crear plan"}
             </Button>
           </DialogFooter>
         </form>

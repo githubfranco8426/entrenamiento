@@ -15,4 +15,4 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ workoutExercises: data });
 }
 
-export async function POST() { return NextResponse.json({ error: "Actualizá la app para registrar con guardado seguro." }, { status: 409 }); }
+export async function POST() { return NextResponse.json({ error: "Actualiza la app para registrar con guardado seguro." }, { status: 409 }); }

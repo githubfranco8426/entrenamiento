@@ -27,7 +27,7 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
             className="size-16 rounded-xl"
           />
           <div className="flex flex-col gap-1">
-            <h1 className="font-heading text-xl font-bold">{exercise.name}</h1>
+            <h1 className="font-heading text-2xl font-extrabold">{exercise.name}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               {exercise.muscle_group && <Badge variant="outline">{exercise.muscle_group}</Badge>}
               {exercise.equipment && <Badge variant="outline">{exercise.equipment}</Badge>}
@@ -53,13 +53,13 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
         <Card>
           <CardHeader className="flex-row items-center gap-2">
             <ActivityIcon className="size-4 text-secondary" />
-            <CardTitle>Análisis biomecánico</CardTitle>
+            <CardTitle>Cómo hacerlo</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {exercise.cues && exercise.cues.length > 0 && (
               <div className="flex flex-col gap-1.5">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Puntos clave de ejecución
+                <p className="font-mono text-xs font-semibold text-muted-foreground">
+                  Puntos clave
                 </p>
                 <ul className="flex flex-col gap-1">
                   {exercise.cues.map((cue, i) => (
@@ -73,8 +73,8 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
             )}
             {exercise.biomechanics_notes && (
               <div className="flex flex-col gap-1.5">
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
-                  Notas biomecánicas
+                <p className="font-mono text-xs font-semibold text-muted-foreground">
+                  Notas de técnica
                 </p>
                 <p className="whitespace-pre-wrap text-sm">{exercise.biomechanics_notes}</p>
               </div>
@@ -85,7 +85,7 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
 
       <Card>
         <CardHeader>
-          <CardTitle>Editar detalle biomecánico</CardTitle>
+          <CardTitle>Editar indicaciones</CardTitle>
         </CardHeader>
         <CardContent>
           <ExerciseBiomechanicsForm

@@ -56,7 +56,7 @@ export function StatRing({
       </div>
       <span
         className={cn(
-          "max-w-full break-words text-center font-mono text-[9px] uppercase tracking-wide sm:text-[10px] sm:tracking-widest text-muted-foreground",
+          "max-w-full break-words text-center font-mono text-xs text-muted-foreground",
         )}
       >
         {label}

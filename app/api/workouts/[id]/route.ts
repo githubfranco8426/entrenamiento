@@ -17,7 +17,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return NextResponse.json({ workout: data });
 }
 
-export async function PATCH() { return NextResponse.json({ error: "Actualizá la app para editar esta sesión con guardado seguro." }, { status: 409 }); }
+export async function PATCH() { return NextResponse.json({ error: "Actualiza la app para editar esta sesión con guardado seguro." }, { status: 409 }); }
 
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

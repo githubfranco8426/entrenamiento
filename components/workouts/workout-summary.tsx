@@ -23,7 +23,7 @@ const ACWR_ZONE_STYLES: Record<AcwrZone, string> = {
   riesgo: "bg-destructive/15 text-destructive",
 };
 
-/** Informe post-sesión: derivado enteramente de datos ya registrados, sin métricas inventadas. */
+/** Resumen de tu entreno: derivado enteramente de datos ya registrados, sin métricas inventadas. */
 export function WorkoutSummary({
   startedAt,
   endedAt,
@@ -49,26 +49,25 @@ export function WorkoutSummary({
 
   return (
     <section className="flex flex-col gap-gutter-md rounded-xl bg-card p-container-padding ring-1 ring-border shadow-(--shadow-panel)">
-      <h2 className="font-heading text-headline-md font-bold">Informe post-sesión</h2>
+      <h2 className="font-heading text-headline-md font-bold">Resumen de tu entreno</h2>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <SummaryStat icon={ClockIcon} label="Duración" value={`${durationMin} min`} />
         <SummaryStat icon={LayersIcon} label="Series" value={String(totalSets)} />
-        <SummaryStat icon={TrendingUpIcon} label="Volumen" value={`${Math.round(totalVolumeKg).toLocaleString("es")} kg`} />
-        <SummaryStat icon={GaugeIcon} label="RIR promedio" value={avgRir != null ? String(avgRir) : "—"} />
+        <SummaryStat icon={TrendingUpIcon} label="Peso total movido" value={`${Math.round(totalVolumeKg).toLocaleString("es")} kg`} />
+        <SummaryStat icon={GaugeIcon} label="Reps guardadas (promedio)" value={avgRir != null ? String(avgRir) : "—"} />
       </div>
 
       {acwr && acwr.zone && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2.5">
           <div className="flex items-center gap-2">
             <ActivityIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="text-sm text-foreground">Carga de entrenamiento (ACWR)</span>
+            <span className="text-sm text-foreground">Tu carga esta semana</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold">{acwr.ratio.toFixed(2)}</span>
             <span
               className={cn(
-                "rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide",
+                "rounded-full px-2 py-0.5 font-mono text-xs font-bold",
                 ACWR_ZONE_STYLES[acwr.zone],
               )}
             >
@@ -79,7 +78,7 @@ export function WorkoutSummary({
       )}
 
       <div className="flex flex-col gap-2">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="font-mono text-xs font-semibold text-muted-foreground">
           Por ejercicio
         </p>
         {blocks
@@ -99,7 +98,7 @@ export function WorkoutSummary({
                 </div>
                 {b.estimatedOneRepMaxKg != null && (
                   <span className="whitespace-nowrap font-mono text-xs text-secondary">
-                    e1RM {b.estimatedOneRepMaxKg}kg
+                    Máx. estimado {b.estimatedOneRepMaxKg} kg
                   </span>
                 )}
               </div>
@@ -133,7 +132,7 @@ function SummaryStat({
     <div className="flex flex-col items-center gap-0.5 rounded-lg bg-muted/60 p-3 text-center">
       <Icon className="size-4 text-secondary" />
       <span className="font-mono text-sm font-semibold">{value}</span>
-      <span className="font-mono text-[10px] uppercase text-muted-foreground">{label}</span>
+      <span className="font-mono text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }

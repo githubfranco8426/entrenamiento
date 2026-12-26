@@ -28,7 +28,7 @@ export function PersistedSession({ initial }: { initial: SessionPayload }) {
   const [resolving, setResolving] = useState(false);
   useEffect(() => {
     if (initial.workout.user_id !== userId) return;
-    void cacheSession(initial).then(() => sync()).catch(() => setError("No se pudo preparar el guardado en este dispositivo. Liberá espacio y recargá antes de registrar series."));
+    void cacheSession(initial).then(() => sync()).catch(() => setError("No se pudo preparar el guardado en este dispositivo. Libera espacio y recarga antes de registrar series."));
   }, [initial, userId, sync]);
   const record = records.find(r => r.workoutId === initial.workout.id);
   if (error) return <p role="alert">{error}</p>;

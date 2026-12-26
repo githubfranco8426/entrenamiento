@@ -24,7 +24,12 @@ import {
   DialogFooter,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { reserveLabel } from "@/lib/training/reserve-label";
 import type { PeriodizationDecision } from "@/lib/ai/schema";
+
+const PHASE_LABELS: Record<string, string> = { acumulacion: "acumulación", intensificacion: "intensificación", deload: "descarga", realizacion: "realización" };
+const phaseLabel = (phase: string | null) => (phase ? PHASE_LABELS[phase] ?? phase : "la siguiente etapa");
+const SEVERITY_LABELS: Record<string, string> = { info: "Dato", atencion: "Atención", alerta: "Importante" };
 
 const SEVERITY_VARIANT: Record<string, "outline" | "secondary" | "destructive"> = {
   info: "outline",
@@ -54,7 +59,7 @@ export function RunReviewCard({
       toast.error(error);
       return;
     }
-    toast.success("Propuesta aplicada — se creó el próximo microciclo");
+    toast.success("Propuesta aplicada: tu próxima semana está lista");
     router.refresh();
   }
 
@@ -78,7 +83,7 @@ export function RunReviewCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Propuesta pendiente</CardTitle>
+        <CardTitle>Propuesta por revisar</CardTitle>
         <CardDescription>{format(new Date(triggeredAt), "dd/MM/yyyy HH:mm")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -87,9 +92,9 @@ export function RunReviewCard({
         <div className="rounded-lg border p-3 text-sm">
           <p className="font-medium">
             {decision.phaseTransition.shouldTransition
-              ? `Transición de fase: ${decision.phaseTransition.fromPhase} → ${decision.phaseTransition.toPhase}`
-              : `Se mantiene en fase ${decision.phaseTransition.fromPhase}`}
-            {decision.phaseTransition.isDeloadWeek && " · próxima semana de deload"}
+              ? `Cambio de etapa: de ${phaseLabel(decision.phaseTransition.fromPhase)} a ${phaseLabel(decision.phaseTransition.toPhase)}`
+              : `Sigues en ${phaseLabel(decision.phaseTransition.fromPhase)}`}
+            {decision.phaseTransition.isDeloadWeek && " · la próxima semana es de descarga"}
           </p>
           <p className="mt-1 text-muted-foreground">{decision.phaseTransition.justification}</p>
         </div>
@@ -102,9 +107,9 @@ export function RunReviewCard({
               <ul className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
                 {routine.exercises.map((ex, j) => (
                   <li key={j}>
-                    {ex.exerciseName} — {ex.targetSets}x{ex.targetRepRangeMin}-
-                    {ex.targetRepRangeMax} @RPE{ex.targetRpe}
-                    {ex.targetWeightKg != null && ` · ${ex.targetWeightKg}kg`}
+                    {ex.exerciseName} — {ex.targetSets} series de {ex.targetRepRangeMin}-
+                    {ex.targetRepRangeMax} · {reserveLabel(ex.targetRpe)}
+                    {ex.targetWeightKg != null && ` · ${ex.targetWeightKg} kg`}
                     {ex.notes && ` · ${ex.notes}`}
                   </li>
                 ))}
@@ -117,7 +122,7 @@ export function RunReviewCard({
           <div className="flex flex-col gap-1">
             {decision.warnings.map((w, i) => (
               <div key={i} className="flex items-start gap-2 text-xs">
-                <Badge variant={SEVERITY_VARIANT[w.severity] ?? "outline"}>{w.severity}</Badge>
+                <Badge variant={SEVERITY_VARIANT[w.severity] ?? "outline"}>{SEVERITY_LABELS[w.severity] ?? w.severity}</Badge>
                 <span className="text-muted-foreground">{w.message}</span>
               </div>
             ))}

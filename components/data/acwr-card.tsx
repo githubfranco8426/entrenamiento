@@ -12,10 +12,11 @@ const ZONE_STYLES: Record<AcwrZone, string> = {
   riesgo: "bg-destructive/15 text-destructive",
 };
 
-const MONOTONY_STYLES: Record<MonotonyZone, string> = {
-  normal: "bg-primary/15 text-primary",
-  elevada: "bg-tertiary/15 text-tertiary",
-  alta: "bg-destructive/15 text-destructive",
+const ZONE_HINTS: Record<AcwrZone, string> = {
+  undertraining: "Esta semana entrenaste menos que de costumbre. Es normal en una semana de descarga.",
+  optimo: "Tu semana está en línea con lo que vienes haciendo.",
+  precaucion: "Subiste bastante respecto a tus últimas semanas. Fíjate en cómo te recuperas.",
+  riesgo: "Subiste mucho de golpe. Considera hacer menos series esta semana.",
 };
 
 export function AcwrCard({
@@ -41,72 +42,56 @@ export function AcwrCard({
 
   return (
     <div className="flex flex-col gap-4">
-      {ratio == null ? (
+      {ratio == null || !zone ? (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay suficiente historial (necesitas al menos algunos días de carga en las últimas 4
-          semanas) para calcular el ACWR.
+          Todavía no hay suficiente historial para comparar. Necesitas algunos días de entreno en las últimas 4
+          semanas.
         </p>
       ) : (
-        <div className="grid grid-cols-3 gap-2">
-          <Stat label="Carga aguda (7d)" value={Math.round(acuteLoad).toLocaleString("es")} />
-          <Stat label="Carga crónica" value={Math.round(chronicLoad).toLocaleString("es")} />
-          <div className="flex flex-col items-center gap-0.5 rounded-lg bg-muted/60 p-3 text-center">
-            <span className="font-mono text-lg font-bold">{ratio.toFixed(2)}</span>
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide",
-                zone && ZONE_STYLES[zone],
-              )}
-            >
-              {zone && ACWR_ZONE_LABELS[zone]}
-            </span>
-          </div>
-        </div>
-      )}
-
-      {monotony != null && monotonyZone && (
-        <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/60 px-3 py-2.5">
-          <div className="flex flex-col">
-            <span className="text-sm text-foreground">Monotonía de Foster</span>
-            <span className="text-[11px] text-muted-foreground">
-              Variabilidad de carga (7d){strain != null && ` · Strain ${strain.toLocaleString("es")}`}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold">{monotony.toFixed(2)}</span>
-            <span
-              className={cn(
-                "rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide",
-                MONOTONY_STYLES[monotonyZone],
-              )}
-            >
-              {MONOTONY_ZONE_LABELS[monotonyZone]}
-            </span>
-          </div>
+        <div className="flex flex-col gap-1.5 rounded-lg bg-muted/60 p-3">
+          <span className={cn("w-fit rounded-full px-2.5 py-1 text-sm font-semibold", ZONE_STYLES[zone])}>
+            {ACWR_ZONE_LABELS[zone]}
+          </span>
+          <p className="text-sm text-muted-foreground">{ZONE_HINTS[zone]}</p>
         </div>
       )}
 
       <div className="h-32 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-            <XAxis dataKey="label" stroke="var(--muted-foreground)" fontSize={10} tickLine={false} axisLine={false} interval={3} />
+            <XAxis dataKey="label" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} interval={3} />
             <ReferenceLine x={chartData[chartData.length - 7]?.label} stroke="var(--border)" strokeDasharray="3 3" />
             <Bar dataKey="load" radius={[2, 2, 0, 0]} fill="var(--chart-1)" />
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-center text-[11px] text-muted-foreground">
-        Volumen diario (kg) últimos 28 días · línea punteada marca el corte de los últimos 7 días
+      <p className="text-center text-xs text-muted-foreground">
+        Kilos movidos por día en las últimas 4 semanas. La línea punteada marca los últimos 7 días.
       </p>
+
+      {ratio != null && (
+        <details className="rounded-lg border border-border px-3 text-sm">
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Ver detalle técnico</summary>
+          <dl className="flex flex-col gap-2 pb-3 text-muted-foreground">
+            <Detail label="Relación de carga (ACWR)" value={ratio.toFixed(2)} />
+            <Detail label="Carga de 7 días (aguda)" value={Math.round(acuteLoad).toLocaleString("es")} />
+            <Detail label="Carga habitual (crónica)" value={Math.round(chronicLoad).toLocaleString("es")} />
+            {monotony != null && monotonyZone && (
+              <Detail label="Monotonía de Foster" value={`${monotony.toFixed(2)} · ${MONOTONY_ZONE_LABELS[monotonyZone]}`} />
+            )}
+            {strain != null && <Detail label="Strain" value={strain.toLocaleString("es")} />}
+          </dl>
+        </details>
+      )}
     </div>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Detail({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col items-center gap-0.5 rounded-lg bg-muted/60 p-3 text-center">
-      <span className="font-mono text-lg font-bold">{value}</span>
-      <span className="font-mono text-[10px] uppercase text-muted-foreground">{label}</span>
+    <div className="flex items-baseline justify-between gap-3">
+      <dt>{label}</dt>
+      <dd className="text-right font-medium text-foreground">{value}</dd>
     </div>
   );
 }

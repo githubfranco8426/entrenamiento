@@ -15,7 +15,7 @@ export function WeeklyActivity({ weekDays, trainedDates, today }: { weekDays: Da
           const isFuture = day > today && !isToday;
           return (
             <div key={day.toISOString()} className="flex flex-col items-center gap-1.5">
-              <span className={cn("text-[11px] text-muted-foreground", isToday && "font-bold text-primary")}>
+              <span className={cn("text-xs text-muted-foreground", isToday && "font-bold text-primary")}>
                 {DAY_LETTERS[i]}
               </span>
               <div

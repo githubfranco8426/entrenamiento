@@ -13,11 +13,11 @@ export function LoadMatrix({ sessions }: { sessions: LoadMatrixSession[] }) {
 
   return (
     <div className="overflow-hidden rounded-lg border border-border">
-      <div className="grid grid-cols-4 gap-2 border-b border-border bg-muted/40 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <div className="grid grid-cols-4 gap-2 border-b border-border bg-muted/40 px-3 py-1.5 font-mono text-xs font-semibold text-muted-foreground">
         <span>Sesión</span>
         <span className="text-right">Carga</span>
-        <span className="text-right">Reps · RIR</span>
-        <span className="text-right">e1RM</span>
+        <span className="text-right">Reps</span>
+        <span className="text-right">Máx. estimado</span>
       </div>
       {sessions.map((s, i) => (
         <div
@@ -28,7 +28,7 @@ export function LoadMatrix({ sessions }: { sessions: LoadMatrixSession[] }) {
           <span className="text-right text-foreground">{s.weightKg}kg</span>
           <span className="text-right text-secondary">
             {s.reps ?? "—"}
-            {s.rir != null && ` · RIR${s.rir}`}
+            {s.rir != null && ` (+${s.rir})`}
           </span>
           <span className="text-right text-primary">{s.estimatedOneRepMaxKg ?? "—"}</span>
         </div>

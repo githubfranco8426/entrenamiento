@@ -13,7 +13,7 @@ const PRIMARY_PATHS = ["/dashboard", "/routines", "/program", "/data"];
 const MOBILE_LABELS: Record<string, string> = { "/routines": "Entrenar", "/data": "Progreso" };
 const primaryLinks = PRIMARY_PATHS.map((href) => NAV_LINKS.find((link) => link.href === href)!);
 const moreLinks = NAV_LINKS.filter((link) => !PRIMARY_PATHS.includes(link.href));
-const itemClass = "relative flex min-w-0 min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-muted-foreground transition-colors";
+const itemClass = "relative flex min-w-0 min-h-14 flex-col items-center justify-center gap-1 px-1 text-xs font-medium text-muted-foreground transition-colors";
 
 export function AppMobileNav() {
   const pathname = usePathname();

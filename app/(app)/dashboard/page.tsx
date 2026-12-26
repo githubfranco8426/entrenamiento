@@ -36,7 +36,7 @@ import { pickNextRoutine } from "@/lib/utils/next-routine";
 const PHASE_LABELS: Record<string, string> = {
   acumulacion: "Acumulación",
   intensificacion: "Intensificación",
-  deload: "Deload",
+  deload: "Descarga",
   realizacion: "Realización",
 };
 
@@ -222,11 +222,11 @@ export default async function DashboardPage() {
       <ContinueWorkout serverId={openWorkout?.id ?? null} />
       <section className="flex items-start justify-between gap-3 pt-1">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-[13px] capitalize text-muted-foreground">{format(calendarToday, "EEEE d 'de' MMMM", { locale: es })}</p>
-          <h1 className="font-heading text-[2.6rem] font-extrabold uppercase leading-[1.05] tracking-wide text-foreground">{headline}</h1>
+          <p className="text-[13px] first-letter:uppercase text-muted-foreground">{format(calendarToday, "EEEE d 'de' MMMM", { locale: es })}</p>
+          <h1 className="font-heading text-3xl font-extrabold leading-[1.05] text-foreground">{headline}</h1>
           {activeMeso ? (
             <p className="text-[13px] text-muted-foreground">
-              {[activeMeso.name, activeMicro ? `Semana ${activeMicro.week_number}` : null, `${PHASE_LABELS[activeMeso.phase] ?? activeMeso.phase}${activeMicro?.is_deload ? " (descarga)" : ""}`].filter(Boolean).join(" · ")}
+              {[activeMeso.name, activeMicro ? `Semana ${activeMicro.week_number}` : null, `${PHASE_LABELS[activeMeso.phase] ?? activeMeso.phase}${activeMicro?.is_deload && activeMeso.phase !== "deload" ? " (descarga)" : ""}`].filter(Boolean).join(" · ")}
             </p>
           ) : null}
         </div>
@@ -251,7 +251,6 @@ export default async function DashboardPage() {
           energyLevel={readiness?.energy_level ?? null}
           trainedDays={trainedCount}
           totalDays={weekDays.length}
-          acwrRatio={acwr.ratio}
           acwrZone={acwr.zone}
         />
       </div>
@@ -271,15 +270,15 @@ export default async function DashboardPage() {
       </Link>
 
       {acwrAlertZone && acwr.ratio != null && (
-        <div className="order-6"><AcwrAlert ratio={acwr.ratio} zone={acwrAlertZone} /></div>
+        <div className="order-6"><AcwrAlert zone={acwrAlertZone} /></div>
       )}
 
       {pendingDecision?.success && pendingRun && (
         <div className="order-8 flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <SparklesIcon className="size-4 text-primary" />
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wide text-primary">
-              Nueva propuesta de progresión — revisala
+            <h2 className="font-heading text-sm font-bold text-primary">
+              Tienes una propuesta para la próxima semana
             </h2>
           </div>
           <RunReviewCard
@@ -301,8 +300,8 @@ export default async function DashboardPage() {
           aiNote={
             !todaysWorkout && nextRoutine
               ? readiness
-                ? `Tu check-in permite mantener "${nextRoutine.title}" tal como está planificada.`
-                : `Completa el check-in para confirmar si "${nextRoutine.title}" es adecuada para hoy.`
+                ? `Puedes hacer "${nextRoutine.title}" tal como está planificada.`
+                : `Cuéntanos cómo llegas para saber si "${nextRoutine.title}" te conviene hoy.`
               : null
           }
         />
@@ -319,7 +318,7 @@ export default async function DashboardPage() {
           <div className="min-w-0 flex-1">
             <p className="font-heading text-headline-sm font-bold">Ya entrenaste hoy</p>
             <p className="truncate text-sm text-muted-foreground">
-              {todaysWorkout.routines?.title ?? "Entreno libre"} · buen trabajo, descansá lo que necesites.
+              {todaysWorkout.routines?.title ?? "Entreno libre"} · buen trabajo, descansa lo que necesites.
             </p>
           </div>
           <Link
@@ -340,7 +339,7 @@ export default async function DashboardPage() {
           <div className="min-w-0 flex-1">
             <p className="font-heading text-headline-sm font-bold">Entrenamiento en curso</p>
             <p className="truncate text-sm text-muted-foreground">
-              {todaysWorkout.routines?.title ?? "Entreno libre"} · continuá donde quedaste.
+              {todaysWorkout.routines?.title ?? "Entreno libre"} · continúa donde quedaste.
             </p>
           </div>
         </Link>
@@ -351,7 +350,7 @@ export default async function DashboardPage() {
         />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Todavía no hay rutinas. Creá una en{" "}
+          Todavía no hay rutinas. Crea una en{" "}
           <Link href="/routines" className="text-primary underline underline-offset-2">
             Rutinas
           </Link>
@@ -364,17 +363,17 @@ export default async function DashboardPage() {
 
       {!activeMeso && (
         <p className="order-9 text-sm text-muted-foreground">
-          No hay un mesociclo activo. Activá uno en{" "}
+          No tienes un bloque en curso. Activa uno en{" "}
           <Link href="/program" className="text-primary underline underline-offset-2">
-            Programa
+            Plan
           </Link>
           .
         </p>
       )}
 
       <div className="order-10 flex flex-col gap-3">
-        <h2 className="border-b border-border pb-2 font-heading text-base font-bold uppercase tracking-wide text-primary">
-          Volumen semanal
+        <h2 className="border-b border-border pb-2 font-heading text-base font-bold text-primary">
+          Series por músculo esta semana
         </h2>
         <WeeklyVolume volumeByMuscle={volumeByMuscle} />
       </div>
@@ -392,7 +391,7 @@ export default async function DashboardPage() {
         <Card>
           <CardHeader>
             <CardTitle>Todas las rutinas</CardTitle>
-            <CardDescription>Iniciá un entrenamiento desde cualquier rutina, o uno libre.</CardDescription>
+            <CardDescription>Inicia un entrenamiento desde cualquier rutina, o uno libre.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <StartWorkoutButton
@@ -402,7 +401,7 @@ export default async function DashboardPage() {
 
             {(routines ?? []).length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Todavía no hay rutinas. Creá una en{" "}
+                Todavía no hay rutinas. Crea una en{" "}
                 <Link href="/routines" className="underline">
                   Rutinas
                 </Link>
@@ -418,7 +417,7 @@ export default async function DashboardPage() {
                   <div>
                     <p className="text-sm font-semibold">{r.title}</p>
                     {r.day_label && (
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <p className="font-mono text-xs text-muted-foreground">
                         {r.day_label}
                       </p>
                     )}
@@ -455,12 +454,12 @@ export default async function DashboardPage() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{w.routines?.title ?? "Entreno libre"}</p>
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <p className="font-mono text-xs text-muted-foreground">
                       {new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", dateStyle: "short", timeStyle: "short" }).format(new Date(w.started_at))}
                     </p>
                   </div>
                   {!w.ended_at ? (
-                    <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wide text-primary">
+                    <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 font-mono text-xs font-bold text-primary">
                       En curso
                     </span>
                   ) : (

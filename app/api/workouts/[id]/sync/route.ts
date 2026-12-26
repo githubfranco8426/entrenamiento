@@ -8,7 +8,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const supabase = await createClient();
   const user = await getAuthenticatedUser(supabase);
-  if (!user || request.headers.get("X-Workout-User") !== user.id) return NextResponse.json({ error: "Iniciá sesión con la cuenta de este entrenamiento." }, { status: 401 });
+  if (!user || request.headers.get("X-Workout-User") !== user.id) return NextResponse.json({ error: "Inicia sesión con la cuenta de este entrenamiento." }, { status: 401 });
   const parsed = operationSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Operación inválida: revisa carga, repeticiones y esfuerzo." }, { status: 400 });
   const { data, error } = await supabase.rpc("sync_workout", { p_workout_id: id, p_operation: parsed.data as unknown as Json });

@@ -1,3 +1,4 @@
+import { ChevronDownIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface PlanVsActualRow {
@@ -26,7 +27,7 @@ export function PlanVsActual({ rows, weekNumber }: { rows: PlanVsActualRow[]; we
   return (
     <div className="flex flex-col gap-3">
       {weekNumber != null && (
-        <p className="w-fit rounded-full bg-muted px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="w-fit rounded-full bg-muted px-2.5 py-1 font-mono text-xs font-semibold text-muted-foreground">
           Semana {weekNumber}
         </p>
       )}
@@ -39,12 +40,10 @@ export function PlanVsActual({ rows, weekNumber }: { rows: PlanVsActualRow[]; we
               <div>
                 <p className="font-heading text-sm font-bold">{dayLabel}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {readyCount}/{groupRows.length} ejercicios en objetivo
+                  {readyCount}/{groupRows.length} ejercicios ya en su objetivo
                 </p>
               </div>
-              <span className="rounded-full bg-card px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-secondary transition-transform group-open:rotate-180">
-                Ver
-              </span>
+              <ChevronDownIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
             </summary>
             <div className="flex flex-col gap-1.5 border-t border-border px-2 pb-2 pt-2">
               {groupRows.map((r, i) => {
@@ -60,10 +59,10 @@ export function PlanVsActual({ rows, weekNumber }: { rows: PlanVsActualRow[]; we
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end">
-                      <span className={cn("font-mono text-sm font-bold", !hasLogged ? "text-muted-foreground" : onTrack ? "text-secondary" : "text-destructive")}>
+                      <span className={cn("font-mono text-sm font-bold", !hasLogged ? "text-muted-foreground" : onTrack ? "text-secondary" : "text-tertiary")}>
                         {hasLogged ? `${r.lastLoggedKg} kg` : "—"}
                       </span>
-                      <span className="font-mono text-[10px] uppercase text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         {!hasLogged ? "sin registro" : onTrack ? "en objetivo" : `faltan ${(r.targetWeightKg - r.lastLoggedKg!).toFixed(1)} kg`}
                       </span>
                     </div>

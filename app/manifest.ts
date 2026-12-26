@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Entrenamiento",
     short_name: "Entrenamiento",
-    description: "Periodización y autoregulación de entrenamiento con IA.",
+    description: "Tu plan de entrenamiento, adaptado a tu turno.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#0e0e10",
-    theme_color: "#0e0e10",
+    background_color: "#f7f4ec",
+    theme_color: "#f7f4ec",
     orientation: "portrait",
     icons: [
       {

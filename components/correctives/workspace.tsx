@@ -96,7 +96,7 @@ export function CorrectiveWorkspace() {
       <div className="correctives-wrap">
         <div className="correctives-intro">
           <div>
-            <p className="eyebrow">CONTROL MOTOR & RECUPERACIÓN</p>
+            <p className="eyebrow">Control motor y recuperación</p>
             <h1>Ejercicios correctivos</h1>
             <p>
               Control lumbopélvico para hiperlordosis. Tu chequeo diario está en

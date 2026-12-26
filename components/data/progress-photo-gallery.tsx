@@ -42,7 +42,7 @@ export function ProgressPhotoGallery({ photos }: { photos: ProgressPhoto[] }) {
     <div className="flex flex-col gap-4">
       {compared.length === 2 && (
         <div className="flex flex-col gap-2">
-          <p className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-muted-foreground">
             <ImagesIcon className="size-3.5" />
             Comparando
           </p>
@@ -69,7 +69,7 @@ export function ProgressPhotoGallery({ photos }: { photos: ProgressPhoto[] }) {
           </button>
         ))}
       </div>
-      <p className="text-center text-[11px] text-muted-foreground">
+      <p className="text-center text-xs text-muted-foreground">
         Toca hasta 2 fotos para compararlas lado a lado
       </p>
     </div>
@@ -86,11 +86,11 @@ function PhotoCard({ photo, large }: { photo: ProgressPhoto; large?: boolean }) 
         className={cn("w-full rounded-lg object-cover", large ? "aspect-[3/4]" : "aspect-square")}
       />
       <div className="flex items-center justify-between px-0.5">
-        <span className="font-mono text-[10px] text-muted-foreground">
+        <span className="font-mono text-xs text-muted-foreground">
           {format(new Date(photo.date), "dd/MM/yy", { locale: es })}
         </span>
         {photo.weightKg != null && (
-          <span className="font-mono text-[10px] text-secondary">{photo.weightKg}kg</span>
+          <span className="font-mono text-xs text-secondary">{photo.weightKg}kg</span>
         )}
       </div>
     </div>

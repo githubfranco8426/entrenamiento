@@ -15,8 +15,8 @@ export function ReadinessTrendCard({ logs }: { logs: ReadinessLog[] }) {
   if (logs.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Todavía no registraste check-ins de readiness. Completa &quot;¿Cómo te sientes hoy?&quot; en el panel
-        para ver tu tendencia acá.
+        Todavía no hay registros. Completa &quot;¿Cómo llegas hoy?&quot; en Hoy
+        para ver tu tendencia aquí.
       </p>
     );
   }
@@ -30,13 +30,13 @@ export function ReadinessTrendCard({ logs }: { logs: ReadinessLog[] }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="Sueño prom." value={avgSleep != null ? `${avgSleep}h` : "—"} accent="text-primary" />
-        <Stat label="Energía prom." value={avgEnergy != null ? `${avgEnergy}/5` : "—"} accent="text-secondary" />
-        <Stat label="Dolor musc." value={avgSoreness != null ? `${avgSoreness}/5` : "—"} accent="text-tertiary" />
+        <Stat label="Sueño" value={avgSleep != null ? `${avgSleep.toLocaleString("es")} h` : "—"} accent="text-foreground" />
+        <Stat label="Energía" value={avgEnergy != null ? `${avgEnergy.toLocaleString("es")}/5` : "—"} accent="text-foreground" />
+        <Stat label="Dolor muscular" value={avgSoreness != null ? `${avgSoreness.toLocaleString("es")}/5` : "—"} accent="text-foreground" />
       </div>
 
       <div>
-        <p className="mb-1.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <p className="mb-1.5 font-mono text-xs text-muted-foreground">
           Sueño por día
         </p>
         <div className="flex h-16 items-end gap-1.5">
@@ -51,7 +51,7 @@ export function ReadinessTrendCard({ logs }: { logs: ReadinessLog[] }) {
                     style={{ height: `${heightPct}%` }}
                   />
                 </div>
-                <span className="font-mono text-[9px] text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground">
                   {new Date(log.log_date).toLocaleDateString("es", { weekday: "narrow" })}
                 </span>
               </div>
@@ -67,7 +67,7 @@ function Stat({ label, value, accent }: { label: string; value: string; accent: 
   return (
     <div className="flex flex-col items-center gap-0.5 rounded-lg bg-muted/60 p-3 text-center">
       <span className={`font-mono text-lg font-bold ${accent}`}>{value}</span>
-      <span className="font-mono text-[10px] uppercase text-muted-foreground">{label}</span>
+      <span className="font-mono text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }

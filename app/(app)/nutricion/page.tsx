@@ -30,8 +30,8 @@ export default async function NutritionPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">Nutrición</p>
-        <h1 className="font-heading text-xl font-bold">{format(today, "EEEE d 'de' MMMM", { locale: es })}</h1>
+        <p className="font-mono text-xs font-semibold text-primary">Nutrición</p>
+        <h1 className="font-heading text-2xl font-extrabold first-letter:uppercase">{format(today, "EEEE d 'de' MMMM", { locale: es })}</h1>
         <p className="text-sm text-muted-foreground">{plan.label}</p>
       </div>
 

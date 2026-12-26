@@ -13,7 +13,7 @@ export function OfflineWorkout() {
     const userId=localStorage.getItem(OFFLINE_USER_KEY);
     const requested=new URLSearchParams(location.search).get("workout");
     void (userId ? listSessions(userId) : Promise.resolve([])).then(records => {
-      if (!userId) { setMessage("Iniciá sesión con conexión para preparar tu entrenamiento."); return; }
+      if (!userId) { setMessage("Inicia sesión con conexión para preparar tu entrenamiento."); return; }
       const record=requested ? records.find(r=>r.workoutId===requested) : records.find(r=>!r.payload.workout.ended_at || r.queue.length);
       if(record) setPayload(record.payload);
       else setMessage("No hay una sesión preparada en este dispositivo. Abrila con conexión primero.");

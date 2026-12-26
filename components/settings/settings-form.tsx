@@ -97,7 +97,7 @@ export function SettingsForm({ initial }: { initial: SettingsData | null }) {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="anchor">
-          Fecha ancla del turno (un día que hayas sido &quot;Día 1 — Turno diurno&quot;)
+          Primer día de tu ciclo (un día que haya sido &quot;Día 1 — Turno diurno&quot;)
         </Label>
         <Input
           id="anchor"
@@ -108,7 +108,7 @@ export function SettingsForm({ initial }: { initial: SettingsData | null }) {
       </div>
 
       <div className="flex flex-col gap-1.5 border-t border-border pt-4">
-        <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <p className="font-mono text-xs font-semibold text-muted-foreground">
           Ficha clínica
         </p>
         <Label htmlFor="injury-history">Historial de lesiones</Label>

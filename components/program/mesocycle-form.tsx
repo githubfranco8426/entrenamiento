@@ -28,7 +28,7 @@ import type { MesocyclePhase } from "@/lib/types/database";
 const PHASE_LABELS: Record<MesocyclePhase, string> = {
   acumulacion: "Acumulación",
   intensificacion: "Intensificación",
-  deload: "Deload",
+  deload: "Descarga",
   realizacion: "Realización",
 };
 
@@ -70,7 +70,7 @@ export function MesocycleForm({
       toast.error(error);
       return;
     }
-    toast.success("Mesociclo creado");
+    toast.success("Bloque creado");
     setName("");
     setOpen(false);
     router.refresh();
@@ -78,10 +78,10 @@ export function MesocycleForm({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="sm" variant="outline"><PlusIcon /> Nuevo mesociclo</Button>} />
+      <DialogTrigger render={<Button size="sm" variant="outline"><PlusIcon /> Nuevo bloque</Button>} />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nuevo mesociclo</DialogTitle>
+          <DialogTitle>Nuevo bloque</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
@@ -123,7 +123,7 @@ export function MesocycleForm({
           </div>
           <DialogFooter>
             <Button type="submit" disabled={loading}>
-              {loading ? "Creando..." : "Crear mesociclo"}
+              {loading ? "Creando..." : "Crear bloque"}
             </Button>
           </DialogFooter>
         </form>

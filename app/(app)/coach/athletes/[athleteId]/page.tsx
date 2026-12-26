@@ -49,7 +49,7 @@ export default async function AthleteSummaryPage({ params }: { params: Promise<{
         Coach
       </Link>
 
-      <h1 className="font-heading text-xl font-bold">{link.athlete_email ?? "Atleta"}</h1>
+      <h1 className="font-heading text-2xl font-extrabold">{link.athlete_email ?? "Atleta"}</h1>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat icon={LayersIcon} label="Sets esta semana" value={String(summary.weekSetCount)} />
@@ -111,7 +111,7 @@ function Stat({
     <div className="flex flex-col items-center gap-0.5 rounded-lg bg-card p-3 text-center ring-1 ring-border">
       <Icon className="size-4 text-secondary" />
       <span className="font-mono text-sm font-semibold">{value}</span>
-      <span className="font-mono text-[10px] uppercase text-muted-foreground">{label}</span>
+      <span className="font-mono text-xs text-muted-foreground">{label}</span>
     </div>
   );
 }

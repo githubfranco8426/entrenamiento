@@ -16,10 +16,10 @@ export function ProgressionChart({ points }: { points: ProgressionPoint[] }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
           <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="label" stroke="var(--muted-foreground)" fontSize={11} tickLine={false} axisLine={false} />
+          <XAxis dataKey="label" stroke="var(--muted-foreground)" fontSize={12} tickLine={false} axisLine={false} />
           <YAxis
             stroke="var(--muted-foreground)"
-            fontSize={11}
+            fontSize={12}
             tickLine={false}
             axisLine={false}
             domain={["dataMin - 2", "dataMax + 2"]}

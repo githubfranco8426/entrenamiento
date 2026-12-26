@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StartWorkoutButton } from "@/components/dashboard/start-workout-button";
+import { reserveLabel } from "@/lib/training/reserve-label";
 import { targetLoadLabel } from "@/lib/training/target-load";
 
 interface TargetSet {
@@ -34,7 +35,7 @@ export function TodaysRoutineHero({ routine, daysSinceLastTrained, workout }: {
   const avgRpe = rpes.length ? rpes.reduce((sum, rpe) => sum + rpe, 0) / rpes.length : null;
   const estimatedMinutes = totalSets ? Math.round(totalSets * 2.5) : null;
 
-  const meta = [estimatedMinutes ? `~${estimatedMinutes} min` : null, avgRpe == null ? null : `RIR ${(10 - avgRpe).toFixed(1).replace(".0", "")}`]
+  const meta = [estimatedMinutes ? `unos ${estimatedMinutes} min` : null, avgRpe == null ? null : reserveLabel(avgRpe)]
     .filter(Boolean)
     .join(" · ");
 
@@ -43,22 +44,22 @@ export function TodaysRoutineHero({ routine, daysSinceLastTrained, workout }: {
       <div className="grid md:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-6 md:border-r md:border-border">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary">Entrenamiento de hoy</p>
-            <span className="text-xs text-muted-foreground">{workout ? (workout.ended_at ? "Finalizado" : "En curso") : "Sugerencia para hoy"}</span>
+            <p className="text-xs font-bold text-primary">Entrenamiento de hoy</p>
+            <span className="text-xs text-muted-foreground">{workout ? (workout.ended_at ? "Terminado" : "En curso") : "Sugerencia para hoy"}</span>
           </div>
           <div>
-            <h2 className="font-heading text-4xl font-extrabold uppercase leading-none tracking-wide text-foreground">{routine.title}</h2>
+            <h2 className="font-heading text-2xl font-extrabold leading-tight text-foreground">{routine.title}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               {[`${exercises.length} ejercicio${exercises.length === 1 ? "" : "s"}`, `${totalSets} series`, meta].filter(Boolean).join(" · ")}
             </p>
             {daysSinceLastTrained != null && <p className="mt-1 text-xs text-muted-foreground">Última sesión hace {daysSinceLastTrained} día{daysSinceLastTrained === 1 ? "" : "s"}</p>}
           </div>
           {workout ? (
-            <Link href={`/workouts/${workout.id}`} className="mt-auto flex h-14 items-center justify-center rounded-2xl bg-primary px-4 font-heading text-xl font-extrabold uppercase tracking-wider text-primary-foreground hover:bg-primary/90">
+            <Link href={`/workouts/${workout.id}`} className="mt-auto flex h-14 items-center justify-center rounded-2xl bg-primary px-4 font-heading text-xl font-extrabold text-primary-foreground hover:bg-primary/90">
               {workout.ended_at ? "Ver sesión realizada" : "Continuar entrenamiento"}
             </Link>
           ) : (
-            <StartWorkoutButton routineId={routine.id} size="lg" className="mt-auto h-14 w-full gap-2 rounded-2xl font-heading text-xl font-extrabold uppercase tracking-wider" label="Iniciar entrenamiento" />
+            <StartWorkoutButton routineId={routine.id} size="lg" className="mt-auto h-14 w-full gap-2 rounded-2xl font-heading text-xl font-extrabold" label="Iniciar entrenamiento" />
           )}
         </div>
         <div className="min-w-0 border-t border-border px-5 pb-3 pt-1 sm:px-6 md:border-t-0 md:pt-5">

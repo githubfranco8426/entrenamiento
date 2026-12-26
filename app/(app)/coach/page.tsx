@@ -31,7 +31,7 @@ export default async function CoachPage() {
       <div className="flex items-center gap-2">
         <UsersIcon className="size-5 text-secondary" />
         <div>
-          <h1 className="font-heading text-lg font-semibold">Coach</h1>
+          <h1 className="font-heading text-2xl font-extrabold">Coach</h1>
           <p className="text-sm text-muted-foreground">
             Gestiona los atletas que compartieron su progreso contigo.
           </p>
@@ -52,7 +52,7 @@ export default async function CoachPage() {
       </Card>
 
       <div className="flex flex-col gap-3">
-        <h2 className="border-b border-border pb-2 font-heading text-base font-bold uppercase tracking-wide text-primary">
+        <h2 className="border-b border-border pb-2 font-heading text-base font-bold text-primary">
           Tus atletas
         </h2>
         {(links ?? []).length === 0 && (

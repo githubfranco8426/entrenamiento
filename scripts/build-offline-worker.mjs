@@ -29,7 +29,7 @@ self.addEventListener("fetch", event=>{
         const id=url.pathname.startsWith("/workouts/") ? url.pathname.split("/")[2] : "";
         return Response.redirect(new URL("/offline-workout"+(id?"?workout="+encodeURIComponent(id):""),self.location.origin).href,302);
       }
-      return new Response("Sin conexión. Volvé a abrir tu sesión desde el panel.",{headers:{"Content-Type":"text/plain; charset=utf-8"}});
+      return new Response("Sin conexión. Vuelve a abrir tu sesión desde el panel.",{headers:{"Content-Type":"text/plain; charset=utf-8"}});
     }
   })());
 });

@@ -16,7 +16,7 @@ export function CorrectiveRoutine({
     <div className="correctives-stack">
       <section className="correctives-panel correctives-stack">
         <div>
-          <p className="eyebrow">HIPERLORDOSIS / CONTROL LUMBOPÉLVICO</p>
+          <p className="eyebrow">Hiperlordosis y control lumbopélvico</p>
           <h2>
             {saved ? "Tu rutina de correctivos" : "Rutina inicial lumbopélvica"}
           </h2>

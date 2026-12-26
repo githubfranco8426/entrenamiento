@@ -22,7 +22,7 @@ export default async function HydrationPage() {
         <Link href="/nutricion" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon className="size-4" /> Nutrición
         </Link>
-        <h1 className="mt-2 font-heading text-xl font-bold">Hidratación</h1>
+        <h1 className="mt-2 font-heading text-2xl font-extrabold">Hidratación</h1>
         <p className="text-sm text-muted-foreground">{SHIFT_TYPE_LABELS[shiftType]}</p>
       </div>
 

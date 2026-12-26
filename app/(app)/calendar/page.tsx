@@ -14,7 +14,7 @@ import {
   subMonths,
 } from "date-fns";
 import { es } from "date-fns/locale";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, MoonIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { localCalendarDate, localDayStart } from "@/lib/utils/local-date";
 import { cn } from "@/lib/utils";
@@ -82,7 +82,7 @@ export default async function CalendarPage({
     <div className="flex flex-col gap-6">
       <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-lg font-semibold">Calendario</h1>
+          <h1 className="font-heading text-2xl font-extrabold">Calendario</h1>
           <p className="text-sm text-muted-foreground">
             Turno 4x4, semanas del programa y entrenamientos registrados.
           </p>
@@ -110,7 +110,7 @@ export default async function CalendarPage({
         <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
           <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {WEEKDAY_LABELS.map((d) => (
-              <div key={d} className="pb-1 text-center text-[11px] font-medium text-muted-foreground sm:text-xs">
+              <div key={d} className="pb-1 text-center text-xs font-medium text-muted-foreground">
                 {d}
               </div>
             ))}
@@ -151,13 +151,14 @@ export default async function CalendarPage({
                   </div>
 
                   {inMonth && isFirstDayOfMc && (
-                    <Badge variant={mc?.is_deload ? "secondary" : "outline"} className="max-w-full px-1 text-[8px] sm:text-[10px]">
-                      {mc?.is_deload ? "Deload" : `Sem ${mc?.week_number}`}
+                    <Badge variant={mc?.is_deload ? "secondary" : "outline"} className="max-w-full px-1 text-xs">
+                      <span className="sm:hidden" aria-hidden="true">S{mc?.week_number}</span>
+                      <span className="sr-only sm:not-sr-only">{mc?.is_deload ? "Descarga" : `Sem ${mc?.week_number}`}</span>
                     </Badge>
                   )}
 
                   {inMonth && !willTrain && dayWorkouts.length === 0 && (
-                    <span className="break-all text-[8px] text-muted-foreground/70 sm:text-[10px]">Descanso</span>
+                    <span className="text-xs text-muted-foreground"><MoonIcon aria-hidden="true" className="size-3.5 sm:hidden" /><span className="sr-only sm:not-sr-only">Descanso</span></span>
                   )}
 
                   {inMonth &&
@@ -165,7 +166,7 @@ export default async function CalendarPage({
                       <Link
                         key={w.id}
                         href={`/workouts/${w.id}`}
-                        className="truncate rounded-md bg-chart-1/15 px-1.5 py-0.5 text-[10px] font-medium text-chart-1 hover:bg-chart-1/25"
+                        className="truncate rounded-md bg-chart-1/15 px-1.5 py-0.5 text-xs font-medium text-chart-1 hover:bg-chart-1/25"
                         title={w.routines?.title ?? "Entreno libre"}
                       >
                         ✓ {w.routines?.title ?? "Entreno libre"}
@@ -189,7 +190,7 @@ export default async function CalendarPage({
 
       {!anchor && (
         <p className="text-sm text-muted-foreground">
-          Configurá la fecha ancla del turno 4x4 en{" "}
+          Indica el primer día de tu ciclo de turnos en{" "}
           <Link href="/settings" className="underline">
             Ajustes
           </Link>{" "}

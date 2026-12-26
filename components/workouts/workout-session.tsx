@@ -153,7 +153,7 @@ export function WorkoutSession({
   }
   async function cancelWorkout() {
     if (!window.confirm("¿Anular este entrenamiento? Se borrará junto con las series ya registradas.")) return;
-    if (!navigator.onLine || record.queue.length) { toast.error("Sincronizá los cambios antes de anular la sesión."); return; }
+    if (!navigator.onLine || record.queue.length) { toast.error("Sincroniza los cambios antes de anular la sesión."); return; }
     setCancelling(true);
     const res = await fetchWithAuthRetry(`/api/workouts/${workout.id}`, { method: "DELETE" });
     setCancelling(false);
@@ -208,7 +208,7 @@ export function WorkoutSession({
     finally { setFinishing(false); }
   }
   async function reopenWorkout() {
-    if (record.queue.length) { toast.error("Sincronizá el cierre antes de reabrir."); return; }
+    if (record.queue.length) { toast.error("Sincroniza el cierre antes de reabrir."); return; }
     setReopening(true);
     try { await enqueue(userId, workout.id, { kind: "reopen" }); void sync(); }
     catch (e) { toast.error(e instanceof Error ? e.message : "No se pudo reabrir"); }
@@ -237,11 +237,11 @@ export function WorkoutSession({
           <div className="min-w-0">
             <div className="mb-2 flex items-center gap-2">
               <span className={cn("size-2 rounded-full", ended ? "bg-muted-foreground" : "animate-pulse bg-primary")} />
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+              <p className="font-mono text-xs font-semibold text-primary">
                 {ended ? "Sesión finalizada" : "Sesión en vivo"} · {workout.routines?.day_label ?? "Entreno libre"}
               </p>
             </div>
-            <h1 className="font-heading text-2xl font-bold uppercase tracking-tight sm:text-3xl">
+            <h1 className="font-heading text-2xl font-bold sm:text-3xl">
               {workout.routines?.title ?? "Entreno libre"}
             </h1>
             <p className="mt-1 font-mono text-xs text-muted-foreground">
@@ -273,7 +273,7 @@ export function WorkoutSession({
                 <XIcon className="size-3.5" />
                 {cancelling ? "Anulando..." : "Cancelar"}
               </Button>
-              <Button onClick={openFinishDialog} disabled={finishing || cancelling} className="font-semibold uppercase tracking-wide">
+              <Button onClick={openFinishDialog} disabled={finishing || cancelling} className="font-semibold">
                 {finishing ? "Finalizando..." : "Finalizar"}
               </Button>
             </div>
@@ -284,7 +284,7 @@ export function WorkoutSession({
           <div className="mt-5 grid gap-3 sm:grid-cols-[1.1fr_1fr]">
             <div className="rounded-xl bg-background/70 p-3.5 ring-1 ring-border">
               <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-muted-foreground">
                   <CheckIcon className="size-3.5 text-primary" /> Progreso
                 </span>
                 <span className="font-mono text-sm font-bold text-foreground">
@@ -297,7 +297,7 @@ export function WorkoutSession({
             </div>
             <div className="flex items-center justify-between rounded-xl bg-primary/10 p-3.5 ring-1 ring-primary/20">
               <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">Tiempo activo</p>
+                <p className="font-mono text-xs font-semibold text-primary">Tiempo activo</p>
                 <p className="mt-1 text-xs text-muted-foreground">El cronómetro sigue aunque navegues.</p>
               </div>
               <WorkoutStopwatch startedAt={workout.started_at} />
@@ -415,7 +415,7 @@ export function WorkoutSession({
           <DialogHeader className="pr-8">
             <div className="flex size-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary"><TimerResetIcon className="size-5" /></div>
             <DialogTitle className="pt-1 text-xl font-bold">Corregir duración</DialogTitle>
-            <DialogDescription>Actualizá solo el tiempo real; tus series y carga no cambian.</DialogDescription>
+            <DialogDescription>Actualiza solo el tiempo real; tus series y carga no cambian.</DialogDescription>
           </DialogHeader>
           <DurationField value={durationMinutes} onChange={setDurationMinutes} />
           <DialogFooter className="-mx-5 -mb-5 bg-background/35">
@@ -431,7 +431,7 @@ export function WorkoutSession({
 function DurationField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <label className="flex flex-col gap-2 rounded-xl border border-border bg-background/35 p-3.5">
-      <span className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary"><ClockIcon className="size-3.5" /> Duración real</span>
+      <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary"><ClockIcon className="size-3.5" /> Duración real</span>
       <div className="flex items-center gap-2">
         <Input type="number" min="1" max="720" step="1" inputMode="numeric" value={value} onChange={(event) => onChange(event.target.value)} className="h-12 font-mono text-lg font-bold" />
         <span className="pr-2 text-sm text-muted-foreground">minutos</span>
@@ -445,9 +445,9 @@ function DurationField({ value, onChange }: { value: string; onChange: (value: s
 const DEFAULT_TARGET_RIR = 2;
 
 const RIR_OPTIONS = [
-  { label: "RIR 0-1", sub: "RPE 9-10", value: 1 },
-  { label: "RIR 2-3", sub: "RPE 7-8", value: 2 },
-  { label: "RIR 4+", sub: "RPE ≤6", value: 4 },
+  { label: "0 a 1", sub: "Casi al máximo", value: 1 },
+  { label: "2 a 3", sub: "Exigente", value: 2 },
+  { label: "4 o más", sub: "Cómodo", value: 4 },
 ] as const;
 
 function closestRirOption(rir: number): (typeof RIR_OPTIONS)[number]["value"] {
@@ -532,7 +532,7 @@ function ExerciseBlockCard({
   const restLabel = formatRest(headerTarget?.rest_seconds ?? null);
 
   return (
-    <Card className={cn("overflow-hidden py-0 gap-0 transition-shadow", isActive && "ring-primary/45 shadow-[0_14px_32px_-18px_rgba(142,163,176,0.65)]")}>
+    <Card className={cn("overflow-hidden py-0 gap-0 transition-shadow", isActive && "ring-primary/45 shadow-md")}>
       <CardHeader className={cn("flex-row items-center justify-between gap-3 border-b border-border py-3", isActive ? "bg-primary/10" : "bg-muted/30")}>
         <div className="flex items-center gap-3">
           <ExerciseExecutionDialog
@@ -552,7 +552,7 @@ function ExerciseBlockCard({
             </div>
             {(targetRir != null || restLabel) && (
               <CardDescription className="font-mono text-xs">
-                {targetRir != null && `Target RIR ${targetRir}`}
+                {targetRir != null && `Guarda ${targetRir} ${targetRir === 1 ? "rep" : "reps"} (RIR)`}
                 {targetRir != null && restLabel && " · "}
                 {restLabel && `Descanso ${restLabel}`}
               </CardDescription>
@@ -567,7 +567,7 @@ function ExerciseBlockCard({
         <div className="flex items-center gap-2">
           {estimatedOneRepMaxKg != null && (
             <span className="whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 font-mono text-xs text-secondary">
-              e1RM {estimatedOneRepMaxKg}kg
+              Máx. est. {estimatedOneRepMaxKg} kg
             </span>
           )}
         </div>
@@ -575,8 +575,8 @@ function ExerciseBlockCard({
       <CardContent className="flex flex-col gap-0 px-0 pb-0">
         {((block.cues && block.cues.length > 0) || block.biomechanicsNotes) && (
           <div className="flex flex-col gap-1.5 border-b border-border bg-primary/5 px-3 py-2">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
-              <ActivityIcon className="size-3" /> Puntos clave de ejecución
+            <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary">
+              <ActivityIcon className="size-3" /> Puntos clave
             </div>
             {block.cues && block.cues.length > 0 && (
               <ul className="flex flex-col gap-0.5">
@@ -599,11 +599,11 @@ function ExerciseBlockCard({
             <p className="whitespace-pre-wrap pb-3">{block.notes}</p>
           </details>
         )}
-        <div className={cn(ROW_GRID, "border-b border-border px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground")}>
-          <span className="text-center">Set</span>
+        <div className={cn(ROW_GRID, "border-b border-border px-3 py-1.5 font-mono text-xs font-semibold text-muted-foreground")}>
+          <span className="text-center">Serie</span>
           <span className="text-center">Kg</span>
           <span className="text-center">Reps</span>
-          <span className="text-center">Rir</span>
+          <span className="text-center">RIR</span>
           <span className="text-center">Ok</span>
         </div>
 
@@ -634,10 +634,10 @@ function ExerciseBlockCard({
           <button
             type="button"
             onClick={onAddRow}
-            className="flex items-center justify-center gap-1.5 border-b border-border py-2.5 font-mono text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex items-center justify-center gap-1.5 border-b border-border py-2.5 font-mono text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <PlusIcon className="size-3.5" />
-            Agregar set
+            Agregar serie
           </button>
         )}
       </CardContent>
@@ -740,7 +740,7 @@ function SetRow({
   return (
     <div className="flex flex-col gap-4 border-b border-border bg-card p-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Serie {index + 1}</span>
+        <span className="text-xs font-bold text-primary">Serie {index + 1}</span>
         {targetSet?.target_weight_kg != null && (
           <span className="text-xs text-muted-foreground">Objetivo {targetSet.target_weight_kg} kg</span>
         )}
@@ -815,7 +815,7 @@ function SetRow({
               <span className={cn("font-heading text-lg font-bold leading-none", selectedRirOption === opt.value ? "text-primary" : "text-foreground")}>
                 {opt.label}
               </span>
-              <span className="text-[11px] text-muted-foreground">{opt.sub}</span>
+              <span className="text-xs text-muted-foreground">{opt.sub}</span>
             </button>
           ))}
         </div>
@@ -825,8 +825,8 @@ function SetRow({
         type="button"
         onClick={handleDone}
         disabled={submitting}
-        aria-label={`Registrar set ${index + 1} (${reps || "-"} reps @ ${weight || "-"}kg)`}
-        className="h-15 w-full gap-2 rounded-2xl font-heading text-2xl font-extrabold uppercase tracking-wider"
+        aria-label={`Registrar serie ${index + 1} (${reps || "-"} reps @ ${weight || "-"}kg)`}
+        className="h-15 w-full gap-2 rounded-2xl font-heading text-2xl font-extrabold"
       >
         <CheckIcon className="size-6" strokeWidth={3} />
         Serie hecha
@@ -870,7 +870,7 @@ function DoneSetRow({
               setRir(String(doneRir ?? DEFAULT_TARGET_RIR));
               setEditing(true);
             }}
-            aria-label="Editar set"
+            aria-label="Editar serie"
             className="flex size-8 items-center justify-center justify-self-center rounded-md bg-primary text-primary-foreground hover:bg-primary/80"
           >
             <PencilIcon className="size-4" />
@@ -940,7 +940,7 @@ function DoneSetRow({
           type="button"
           onClick={handleDelete}
           disabled={saving}
-          aria-label="Borrar set"
+          aria-label="Borrar serie"
           className="flex size-9 items-center justify-center rounded-md border border-destructive/40 text-destructive hover:bg-destructive/10 disabled:opacity-40"
         >
           <TrashIcon className="size-4" />

@@ -107,8 +107,8 @@ export interface HydrationTarget {
 /** Sección 8 del plan — 35 ml/kg de base (75 kg), ajustado por tipo de día. */
 export const HYDRATION_BY_SHIFT: Record<ShiftType, HydrationTarget> = {
   dia1_diurno: { liters: "3.3-3.5 L", note: "Día de entrenamiento: base + 500-750 ml por hora entrenada." },
-  dia2_nocturno: { liters: "3-3.2 L", note: "Turno nocturno: ambientes cerrados y menor percepción de sed — sumá electrolitos si hay fatiga o mareo." },
-  dia3_post_nocturno_descanso: { liters: "2.8-3 L", note: "Priorizá hidratarte al despertar tras el sueño largo." },
+  dia2_nocturno: { liters: "3-3.2 L", note: "Turno nocturno: ambientes cerrados y menor percepción de sed — suma electrolitos si hay fatiga o mareo." },
+  dia3_post_nocturno_descanso: { liters: "2.8-3 L", note: "Prioriza hidratarte al despertar tras el sueño largo." },
   dia4_libre: { liters: "3.3-3.5 L", note: "Día de entrenamiento: base + 500-750 ml por hora entrenada." },
 };
 

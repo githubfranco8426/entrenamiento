@@ -82,7 +82,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
   if (wantsTransition || !plannedInMeso) {
     // El macrociclo completo (todos los mesociclos y sus microciclos) se planifica de antemano —
-    // ver design/progresion-meso1-resuelta.md. Por eso acá activamos el próximo mesociclo/microciclo
+    // ver design/progresion-meso1-resuelta.md. Por eso aquí activamos el próximo mesociclo/microciclo
     // que ya existe con status='planned' en vez de crear uno nuevo.
     const { data: nextMesocycle } = await supabase
       .from("mesocycles")
@@ -98,7 +98,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       return NextResponse.json(
         {
           error:
-            "No hay un próximo mesociclo planificado (status='planned') para activar. Creá uno en Programa antes de aprobar esta transición de fase.",
+            "No hay un próximo mesociclo planificado (status='planned') para activar. Crea uno en Programa antes de aprobar esta transición de fase.",
         },
         { status: 409 },
       );

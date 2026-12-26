@@ -10,7 +10,7 @@ export default function SupplementsPage() {
         <Link href="/nutricion" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeftIcon className="size-4" /> Nutrición
         </Link>
-        <h1 className="mt-2 font-heading text-xl font-bold">Suplementos</h1>
+        <h1 className="mt-2 font-heading text-2xl font-extrabold">Suplementos</h1>
       </div>
 
       <div className="flex flex-col gap-2">

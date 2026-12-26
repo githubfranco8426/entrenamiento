@@ -28,7 +28,7 @@ export function AppNav({ email, shiftLabel }: { email: string | null; shiftLabel
           <AppLogo className="size-7 shrink-0" />
         </div>
         <div className="flex flex-col">
-          <span className="font-heading text-sm font-bold tracking-tight">Entrenamiento</span>
+          <span className="font-heading text-sm font-bold">Entrenamiento</span>
           <span className="text-xs text-sidebar-foreground/60">{shiftLabel ?? "Configura tu turno en Ajustes"}</span>
         </div>
       </div>

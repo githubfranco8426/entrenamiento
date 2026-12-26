@@ -9,7 +9,7 @@ export function AppHeader({ shiftLabel }: { shiftLabel: string | null }) {
         <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="Entrenamiento: inicio">
           <AppLogo className="size-9" />
           <div>
-            <p className="font-heading text-sm font-bold tracking-tight">Entrenamiento</p>
+            <p className="font-heading text-sm font-bold">Entrenamiento</p>
             <p className="mt-0.5 text-xs text-muted-foreground">{shiftLabel ?? "Tu plan, tu progreso"}</p>
           </div>
         </Link>

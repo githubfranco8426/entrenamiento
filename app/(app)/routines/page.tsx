@@ -3,6 +3,7 @@ import { getRoutineScope } from "@/lib/training/routine-scope";
 import { targetLoadLabel } from "@/lib/training/target-load";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import Link from "next/link";
+import { reserveLabel } from "@/lib/training/reserve-label";
 import { Separator } from "@/components/ui/separator";
 import { RoutineForm } from "@/components/routines/routine-form";
 import { ExerciseExecutionDialog } from "@/components/exercises/exercise-execution-dialog";
@@ -30,19 +31,19 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">Rutinas</h1>
+          <h1 className="font-heading text-2xl font-semibold">Rutinas</h1>
           <p className="text-sm text-muted-foreground">Tus sesiones y objetivos organizados por semana.</p>
         </div>
         <RoutineForm exercises={exercises ?? []} />
       </div>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Semanas del mesociclo">
+      <nav className="flex flex-wrap gap-2" aria-label="Semanas del bloque">
         {(weeks ?? []).map((w) => <Link key={w.id} href={`/routines?week=${w.id}`} className="rounded-md border px-3 py-2 text-sm">Semana {w.week_number}{w.is_deload ? " · Descarga" : ""}{w.status === "active" ? " · Actual" : ""}</Link>)}
       </nav>
       {(routines ?? []).length === 0 && (
         <p className="text-sm text-muted-foreground">
           {(exercises ?? []).length === 0
-            ? "Creá tu primera rutina con \"Nueva rutina\" — vas a poder agregar ejercicios sobre la marcha."
+            ? "Crea tu primera rutina con \"Nueva rutina\" — vas a poder agregar ejercicios sobre la marcha."
             : "Todavía no creaste ninguna rutina."}
         </p>
       )}
@@ -52,7 +53,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
           <Card key={routine.id}>
             <CardHeader className="flex-row items-start justify-between gap-2">
               <div>
-                <CardDescription className="font-mono text-[10px] uppercase tracking-widest text-secondary">
+                <CardDescription className="font-mono text-xs text-secondary">
                   {routine.day_label ?? "Rutina"}
                 </CardDescription>
                 <CardTitle>{routine.title}</CardTitle>
@@ -86,7 +87,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                           <p className="font-mono text-xs text-muted-foreground">
                             {sets.length}x
                             {first?.target_reps_min && `${first.target_reps_min}-${first.target_reps_max ?? first.target_reps_min}`}
-                            {first?.target_rpe && ` · RPE ${first.target_rpe}`}
+                            {first?.target_rpe && ` reps · ${reserveLabel(first.target_rpe)}`}
                           </p>
                           <p className="mt-1 text-xs font-medium text-foreground">
                             {targetLoadLabel(sets)}

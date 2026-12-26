@@ -27,7 +27,7 @@ export function StartWorkoutButton({ routineId, className, size="sm", label="Ini
       if(!res.ok) throw new Error(body.error??"No se pudo iniciar");
       if(body.resumed) { setExisting(body.workout.id); return; }
       router.push("/workouts/"+body.workout.id);
-    } catch(e) { toast.error(e instanceof Error?e.message:"No se pudo iniciar. Reintentá."); }
+    } catch(e) { toast.error(e instanceof Error?e.message:"No se pudo iniciar. Reintenta."); }
     finally {busy.current=false;setLoading(false);}
   }
   return <>

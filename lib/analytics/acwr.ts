@@ -23,10 +23,10 @@ export interface AcwrResult {
 }
 
 export const ACWR_ZONE_LABELS: Record<AcwrZone, string> = {
-  undertraining: "Baja carga",
-  optimo: "Óptimo",
-  precaucion: "Precaución",
-  riesgo: "Riesgo alto",
+  undertraining: "Más suave que lo habitual",
+  optimo: "En buen rango",
+  precaucion: "Más alta que lo habitual",
+  riesgo: "Muy por sobre lo habitual",
 };
 
 export function computeAcwr(dailyLoads: DailyLoad[], today: Date = new Date()): AcwrResult {
@@ -65,9 +65,9 @@ export interface MonotonyResult {
 }
 
 export const MONOTONY_ZONE_LABELS: Record<MonotonyZone, string> = {
-  normal: "Normal",
-  elevada: "Elevada",
-  alta: "Alta (riesgo)",
+  normal: "Bien variada",
+  elevada: "Poco variada",
+  alta: "Muy repetida",
 };
 
 /**

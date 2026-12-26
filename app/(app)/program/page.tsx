@@ -13,14 +13,16 @@ import { advanceMicrocycle, applyWeekFiveDeload } from "./actions";
 const PHASE_LABELS: Record<string, string> = {
   acumulacion: "Acumulación",
   intensificacion: "Intensificación",
-  deload: "Deload",
+  deload: "Descarga",
   realizacion: "Realización",
 };
+
+const STATUS_LABELS: Record<string, string> = { active: "En curso", planned: "Pendiente", completed: "Terminado" };
 
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "outline"> = {
   active: "default",
   planned: "outline",
-  completed: "secondary",
+  completed: "outline",
 };
 
 export default async function ProgramPage() {
@@ -34,19 +36,15 @@ export default async function ProgramPage() {
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Periodización
-          </p>
-          <h1 className="font-heading text-xl font-bold">Plan de entrenamiento</h1>
-          <p className="text-sm text-muted-foreground">Macrociclos, mesociclos y su fase actual.</p>
+          <h1 className="font-heading text-2xl font-extrabold">Plan de entrenamiento</h1>
+          <p className="text-sm text-muted-foreground">Tus bloques de entrenamiento y en qué semana vas.</p>
         </div>
         <MacrocycleForm />
       </div>
 
       {(macrocycles ?? []).length === 0 && (
         <p className="text-sm text-muted-foreground">
-          Todavía no creaste ningún macrociclo. Es el primer paso para que el motor de IA pueda
-          proponer periodización.
+          Todavía no tienes un plan. Crea el primero para que la app pueda proponerte las próximas semanas.
         </p>
       )}
 
@@ -60,7 +58,7 @@ export default async function ProgramPage() {
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {mesocycles.length === 0 && (
-                <p className="text-sm text-muted-foreground">Sin mesociclos todavía.</p>
+                <p className="text-sm text-muted-foreground">Este plan todavía no tiene bloques.</p>
               )}
               {mesocycles.map((meso, i) => {
                 const activeMicro = (meso.microcycles ?? []).find((m) => m.status === "active");
@@ -78,14 +76,14 @@ export default async function ProgramPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <p className="font-mono text-[10px] uppercase tracking-widest text-secondary">
+                          <p className="font-mono text-xs text-secondary">
                             {PHASE_LABELS[meso.phase] ?? meso.phase}
                             {activeMicro?.is_deload && " · Descarga"}
                           </p>
                           <p className="text-sm font-medium">{meso.name}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant={STATUS_VARIANT[meso.status] ?? "outline"}>{meso.status}</Badge>
+                          <Badge variant={STATUS_VARIANT[meso.status] ?? "outline"}>{STATUS_LABELS[meso.status] ?? meso.status}</Badge>
                           {meso.status === "planned" && <ActivateMesocycleButton mesocycleId={meso.id} />}
                           {isActive && activeMicro && (
                             <div className="flex items-center gap-2">
@@ -93,7 +91,7 @@ export default async function ProgramPage() {
                                 <form action={applyWeekFiveDeload}>
                                   <input type="hidden" name="mesocycleId" value={meso.id} />
                                   <Button type="submit" size="sm" variant="secondary">
-                                    Aplicar descarga S5
+                                    Hacer esta semana más suave
                                   </Button>
                                 </form>
                               )}
@@ -111,8 +109,8 @@ export default async function ProgramPage() {
                       </div>
                       {isActive && (
                         <div className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
-                            <span>Semana {weekNumber} / {meso.planned_weeks}</span>
+                          <div className="flex items-center justify-between font-mono text-xs text-muted-foreground">
+                            <span>Semana {weekNumber} de {meso.planned_weeks}</span>
                             <span>{Math.round(progressPct)}%</span>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -126,7 +124,7 @@ export default async function ProgramPage() {
                       {isActive && <div className="flex flex-wrap gap-2">{[...(meso.microcycles ?? [])].sort((a,b) => a.week_number-b.week_number).map((w) => <Link className="text-xs underline underline-offset-2" key={w.id} href={`/routines?week=${w.id}`}>Ver semana {w.week_number}{w.is_deload ? " · descarga" : ""}</Link>)}</div>}
                       {!isActive && (
                         <p className="font-mono text-xs text-muted-foreground">
-                          {meso.planned_weeks} semanas planificadas
+                          {meso.planned_weeks} semanas
                         </p>
                       )}
                     </div>

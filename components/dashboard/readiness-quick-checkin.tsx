@@ -97,22 +97,22 @@ export function ReadinessQuickCheckin({
     <Card>
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-secondary/25 bg-secondary/10 text-secondary shadow-[0_8px_20px_-14px_rgba(167,139,250,.75)]">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-secondary/25 bg-secondary/10 text-secondary">
             <HeartPulse className="size-5" />
           </div>
           <div>
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-secondary">
-              Bienestar · check-in diario
+            <p className="font-mono text-xs font-semibold text-secondary">
+              Chequeo de hoy
             </p>
-            <h2 className="mt-1 font-heading text-xl font-bold tracking-tight">
+            <h2 className="mt-1 font-heading text-xl font-bold">
               ¿Cómo llegas hoy?
             </h2>
             <p className="mt-1 text-sm leading-5 text-muted-foreground">
-              Cuéntanos cómo vienes y ajustamos la sesión a tu realidad.
+              Cuéntanos cómo vienes y ajustamos el entreno.
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-primary/20 bg-primary/8 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary">
+        <span className="shrink-0 rounded-full border border-primary/20 bg-primary/8 px-2.5 py-1 font-mono text-xs font-semibold text-primary">
           20 seg
         </span>
       </div>
@@ -120,12 +120,12 @@ export function ReadinessQuickCheckin({
       <section className="overflow-hidden rounded-lg border border-border bg-muted p-3.5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
+            <p className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary">
               <BatteryMedium className="size-3.5" />
-              Energía disponible
+              Energía
             </p>
             <p className="mt-1 text-sm text-foreground">
-              ¿Con cuánto te gustaría encarar el entrenamiento?
+              ¿Con cuánta energía estás?
             </p>
           </div>
           <span className="font-mono text-xs font-bold text-primary">
@@ -159,7 +159,7 @@ export function ReadinessQuickCheckin({
               </span>
               <span
                 className={cn(
-                  "text-[10px] leading-tight",
+                  "text-xs leading-tight",
                   energyLevel === opt.value
                     ? "text-primary-foreground/75"
                     : "text-muted-foreground",
@@ -220,7 +220,7 @@ export function ReadinessQuickCheckin({
           <Sparkles className="mt-0.5 size-[18px] shrink-0 text-primary" />
           <div className="flex min-w-0 flex-col gap-0.5">
             {!initial && (
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-secondary">
+              <span className="font-mono text-xs font-semibold text-secondary">
                 Tu sesión se adapta a ti
               </span>
             )}
@@ -240,7 +240,7 @@ export function ReadinessQuickCheckin({
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto border border-border bg-card p-5 sm:max-w-md">
           <DialogHeader className="pr-8">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-secondary">
+            <p className="font-mono text-xs font-semibold text-secondary">
               Bienestar diario
             </p>
             <DialogTitle className="text-xl font-bold">
@@ -265,7 +265,7 @@ export function ReadinessQuickCheckin({
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden flex flex-col gap-gutter-md rounded-2xl border border-border bg-card p-container-padding shadow-[0_18px_38px_-28px_rgba(0,0,0,.95)]">
+    <div className="relative overflow-hidden flex flex-col gap-gutter-md rounded-2xl border border-border bg-card p-container-padding shadow-(--shadow-panel)">
       {children}
     </div>
   );

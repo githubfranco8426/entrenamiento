@@ -59,7 +59,7 @@ export function ActiveSetWidget() {
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-sm font-semibold text-foreground">{state.exerciseName}</p>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <p className="font-mono text-xs text-muted-foreground">
               Serie {state.setNumber} de {state.totalSets}
               {state.quickLog && ` · ${state.quickLog.weightKg}kg × ${state.quickLog.reps}`}
             </p>
