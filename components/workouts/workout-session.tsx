@@ -25,11 +25,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
+import { ExerciseExecutionDialog } from "@/components/exercises/exercise-execution-dialog";
 import { WorkoutSummary } from "@/components/workouts/workout-summary";
 import { useRestTimer } from "@/components/workouts/rest-timer-context";
 import { useActiveWorkout } from "@/components/workouts/active-workout-context";
-import { PlayCircleIcon, CheckIcon, PlusIcon, XIcon, MinusIcon, PencilIcon, TrashIcon, ClockIcon, RotateCcwIcon, ActivityIcon, AlertTriangleIcon, ListChecksIcon, TimerResetIcon } from "lucide-react";
+import { CheckIcon, PlusIcon, XIcon, MinusIcon, PencilIcon, TrashIcon, ClockIcon, RotateCcwIcon, ActivityIcon, AlertTriangleIcon, ListChecksIcon, TimerResetIcon } from "lucide-react";
 
 const SET_TYPE_LABELS: Record<string, string> = { myo: "+ Myo-reps", dropset: "Dropset", failure: "Al fallo", warmup: "Calentamiento" };
 interface Block {
@@ -535,7 +535,13 @@ function ExerciseBlockCard({
     <Card className={cn("overflow-hidden py-0 gap-0 transition-shadow", isActive && "ring-primary/45 shadow-[0_14px_32px_-18px_rgba(142,163,176,0.65)]")}>
       <CardHeader className={cn("flex-row items-center justify-between gap-3 border-b border-border py-3", isActive ? "bg-primary/10" : "bg-muted/30")}>
         <div className="flex items-center gap-3">
-          <ExerciseThumbnail src={block.thumbnailUrl} alt={block.exerciseName} className="size-11" />
+          <ExerciseExecutionDialog
+            name={block.exerciseName}
+            thumbnailUrl={block.thumbnailUrl}
+            videoUrl={block.videoUrl}
+            cues={block.cues}
+            className="size-11"
+          />
           <div>
             <div className="flex items-center gap-2">
               <CardTitle className="text-base">{block.exerciseName}</CardTitle>
@@ -563,16 +569,6 @@ function ExerciseBlockCard({
             <span className="whitespace-nowrap rounded-md border border-border bg-card px-2 py-1 font-mono text-xs text-secondary">
               e1RM {estimatedOneRepMaxKg}kg
             </span>
-          )}
-          {block.videoUrl && (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              render={<a href={block.videoUrl} target="_blank" rel="noreferrer" />}
-            >
-              <PlayCircleIcon />
-              <span className="sr-only">Ver ejecución</span>
-            </Button>
           )}
         </div>
       </CardHeader>

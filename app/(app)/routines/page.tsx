@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { RoutineForm } from "@/components/routines/routine-form";
-import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
+import { ExerciseExecutionDialog } from "@/components/exercises/exercise-execution-dialog";
 import { ExerciseNoteEditor } from "@/components/routines/exercise-note-editor";
 import { DeleteButton } from "@/components/ui/delete-button";
 
@@ -22,7 +22,7 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
 
   const { data: routines } = await supabase
       .from("routines")
-      .select("*, routine_exercises(*, exercises(name, thumbnail_url), target_sets(*))")
+      .select("*, routine_exercises(*, exercises(name, thumbnail_url, video_url, cues), target_sets(*))")
       .or(routineScope)
       .order("order_index");
 
@@ -74,9 +74,11 @@ export default async function RoutinesPage({ searchParams }: { searchParams: Pro
                       {i > 0 && <Separator className="my-2" />}
                       <div className="flex items-center gap-2.5">
                         <span className="w-5 font-mono text-xs text-muted-foreground">{i + 1}.</span>
-                        <ExerciseThumbnail
-                          src={re.exercises?.thumbnail_url}
-                          alt={re.exercises?.name ?? ""}
+                        <ExerciseExecutionDialog
+                          name={re.exercises?.name ?? "Ejercicio"}
+                          thumbnailUrl={re.exercises?.thumbnail_url}
+                          videoUrl={re.exercises?.video_url}
+                          cues={re.exercises?.cues}
                           className="size-8"
                         />
                         <div>

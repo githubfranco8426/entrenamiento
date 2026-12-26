@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
-import { PlayCircleIcon, ActivityIcon } from "lucide-react";
+import { ActivityIcon } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ExerciseThumbnail } from "@/components/exercises/exercise-thumbnail";
+import { ExerciseExecutionDialog } from "@/components/exercises/exercise-execution-dialog";
 import { ExerciseBiomechanicsForm } from "@/components/exercises/exercise-biomechanics-form";
 import { ExerciseMediaDialog } from "@/components/exercises/exercise-media-dialog";
 import { DeleteButton } from "@/components/ui/delete-button";
@@ -20,23 +19,18 @@ export default async function ExerciseDetailPage({ params }: { params: Promise<{
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-4">
-          <ExerciseThumbnail src={exercise.thumbnail_url} alt={exercise.name} className="size-16 rounded-xl" />
+          <ExerciseExecutionDialog
+            name={exercise.name}
+            thumbnailUrl={exercise.thumbnail_url}
+            videoUrl={exercise.video_url}
+            cues={exercise.cues}
+            className="size-16 rounded-xl"
+          />
           <div className="flex flex-col gap-1">
             <h1 className="font-heading text-xl font-bold">{exercise.name}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               {exercise.muscle_group && <Badge variant="outline">{exercise.muscle_group}</Badge>}
               {exercise.equipment && <Badge variant="outline">{exercise.equipment}</Badge>}
-              {exercise.video_url && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 gap-1 px-1.5 text-secondary"
-                  render={<a href={exercise.video_url} target="_blank" rel="noreferrer" />}
-                >
-                  <PlayCircleIcon className="size-3.5" />
-                  Ver ejecución
-                </Button>
-              )}
             </div>
           </div>
         </div>
