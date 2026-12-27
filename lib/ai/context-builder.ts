@@ -1,3 +1,4 @@
+import { findNextMesocycle } from "@/lib/training/next-mesocycle";
 import "server-only";
 import { subDays, differenceInCalendarDays } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
@@ -140,7 +141,7 @@ export async function buildPeriodizationContext(
  */
 async function findNextPlannedWeek(
   supabase: SupabaseServerClient,
-  mesocycle: { id: string; name: string; phase: NextPlannedWeek["phase"]; macrocycle_id: string; order_index: number },
+  mesocycle: { id: string; name: string; phase: NextPlannedWeek["phase"]; macrocycle_id: string; order_index: number; user_id: string },
   currentWeekNumber: number,
 ): Promise<NextPlannedWeek | null> {
   const { data: sameMeso } = await supabase
@@ -158,15 +159,7 @@ async function findNextPlannedWeek(
   let startsNewMesocycle = false;
 
   if (!micro) {
-    const { data: nextMeso } = await supabase
-      .from("mesocycles")
-      .select("id, name, phase")
-      .eq("macrocycle_id", mesocycle.macrocycle_id)
-      .eq("status", "planned")
-      .gt("order_index", mesocycle.order_index)
-      .order("order_index", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+    const nextMeso = await findNextMesocycle(supabase, mesocycle);
     if (!nextMeso) return null;
 
     const { data: firstMicro } = await supabase

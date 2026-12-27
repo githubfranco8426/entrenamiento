@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthenticatedUser } from "@/lib/supabase/get-authenticated-user";
 import { PeriodizationDecisionSchema } from "@/lib/ai/schema";
+import { findNextInSamePlan, findNextMesocycle } from "@/lib/training/next-mesocycle";
 import { titleForWeek } from "@/lib/training/week-title";
 
 type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
@@ -52,6 +53,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "No se encontró el mesociclo asociado" }, { status: 404 });
   }
 
+  // Una propuesta vieja de un bloque ya cerrado activaría el bloque siguiente antes de tiempo.
+  if (currentMesocycle.status !== "active") {
+    return NextResponse.json(
+      { error: "Esta propuesta es de un bloque que ya terminó. Recházala y usa la más reciente." },
+      { status: 409 },
+    );
+  }
+
   const { data: currentMicrocycle } = await supabase
     .from("microcycles")
     .select("*")
@@ -80,20 +89,17 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
   const wantsTransition = decision.phaseTransition.shouldTransition && Boolean(decision.phaseTransition.toPhase);
 
-  if (wantsTransition || !plannedInMeso) {
-    // El macrociclo completo (todos los mesociclos y sus microciclos) se planifica de antemano —
-    // ver design/progresion-meso1-resuelta.md. Por eso aquí activamos el próximo mesociclo/microciclo
-    // que ya existe con status='planned' en vez de crear uno nuevo.
-    const { data: nextMesocycle } = await supabase
-      .from("mesocycles")
-      .select("*")
-      .eq("macrocycle_id", currentMesocycle.macrocycle_id)
-      .eq("status", "planned")
-      .gt("order_index", currentMesocycle.order_index)
-      .order("order_index", { ascending: true })
-      .limit(1)
-      .maybeSingle();
+  // Con semanas pendientes en este bloque solo se puede adelantar el cambio dentro del mismo plan.
+  // Al plan siguiente se pasa únicamente cuando este bloque ya no tiene semanas.
+  const nextMesocycle = plannedInMeso
+    ? wantsTransition
+      ? await findNextInSamePlan(supabase, currentMesocycle)
+      : null
+    : await findNextMesocycle(supabase, currentMesocycle);
 
+  if (nextMesocycle || !plannedInMeso) {
+    // Los bloques y sus semanas se planifican de antemano: se activa el que ya existe con
+    // status='planned' en vez de crear uno nuevo.
     if (!nextMesocycle) {
       return NextResponse.json(
         {
