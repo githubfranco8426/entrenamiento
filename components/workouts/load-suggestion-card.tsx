@@ -37,23 +37,25 @@ export function LoadSuggestionCard({
   const copy = COPY[suggestion.kind];
 
   return (
-    <div className="flex flex-col gap-3 border-b border-border bg-primary/10 px-4 py-3" role="status">
+    <div className="flex flex-col gap-3 bg-highlight px-4 py-4 text-highlight-foreground" role="status">
       <div className="flex items-start gap-2.5">
-        <TrendingUpIcon className="mt-0.5 size-5 shrink-0 text-primary" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-highlight-foreground text-highlight">
+          <TrendingUpIcon className="size-5" strokeWidth={2.5} />
+        </span>
         <div>
-          <p className="font-heading text-base font-bold text-foreground">{copy.title}</p>
-          <p className="text-sm text-foreground">
+          <p className="font-heading text-lg font-extrabold leading-tight">{copy.title}</p>
+          <p className="mt-0.5 text-sm">
             {accepted ? `Tu objetivo de hoy: ${kg(suggestion.weightKg)} × ${suggestion.reps} reps.` : copy.text(suggestion)}
           </p>
         </div>
       </div>
       {!locked &&
         (accepted ? (
-          <Button type="button" variant="outline" className="h-11" onClick={() => onChange(false)}>
+          <Button type="button" variant="outline" className="h-11 border-highlight-foreground/60 bg-transparent text-highlight-foreground hover:bg-highlight-foreground/10 hover:text-highlight-foreground dark:border-highlight-foreground/60 dark:bg-transparent dark:hover:bg-highlight-foreground/10" onClick={() => onChange(false)}>
             Volver al plan
           </Button>
         ) : (
-          <Button type="button" className="h-11" onClick={() => onChange(true)}>
+          <Button type="button" className="h-11 bg-highlight-foreground text-base font-bold text-white hover:bg-highlight-foreground/90" onClick={() => onChange(true)}>
             Usar {kg(suggestion.weightKg)} × {suggestion.reps}
           </Button>
         ))}
