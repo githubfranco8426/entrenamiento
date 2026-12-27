@@ -74,7 +74,7 @@ export default async function ProgramPage() {
                         isActive && "bg-accent/40 ring-1 ring-primary/30",
                       )}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <p className="font-mono text-xs text-secondary">
                             {PHASE_LABELS[meso.phase] ?? meso.phase}
