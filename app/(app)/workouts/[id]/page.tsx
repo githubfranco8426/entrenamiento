@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getRoutineScope } from "@/lib/training/routine-scope";
 import { estimateOneRepMax } from "@/lib/autoregulation/rpe-tables";
 import { computeAcwr, type DailyLoad } from "@/lib/analytics/acwr";
+import { getLoadSuggestions } from "@/lib/training/load-suggestions";
 import { pickNextRoutine } from "@/lib/utils/next-routine";
 import { PersistedSession } from "@/components/workouts/persisted-session";
 import { addDays, format } from "date-fns";
@@ -89,10 +90,11 @@ export default async function WorkoutPage({ params }: { params: Promise<{ id: st
 
 
   const { data: micro } = workout.microcycle_id ? await supabase.from("microcycles").select("week_number,start_date,end_date").eq("id", workout.microcycle_id).maybeSingle() : { data: null };
+  const loadSuggestions = await getLoadSuggestions(supabase, workout);
   return <PersistedSession initial={{
     workout, allExercises: exercises ?? [], estimatedOneRepMaxByExercise,
     acwr: acwr.ratio != null ? { ratio: acwr.ratio, zone: acwr.zone } : null,
-    nextRoutineLabel,
+    nextRoutineLabel, loadSuggestions,
     programLabel: micro ? "Semana " + micro.week_number + " · " + micro.start_date + " al " + micro.end_date : null,
   }} />;
 }

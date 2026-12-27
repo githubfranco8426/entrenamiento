@@ -62,7 +62,7 @@ function buildRationale(params: {
   const capNote = wasCapped ? " (ajuste limitado al 10% máximo por sesión)" : "";
 
   if (Math.abs(delta) < 0.01) {
-    return `RPE real (${actualRpe}) igual al objetivo (${targetRpe}) — se mantiene el mismo peso.`;
+    return "Cumpliste lo planeado — sigue con el mismo peso en esta sesión.";
   }
   if (delta > 0) {
     return `RPE real (${actualRpe}) por debajo del objetivo (${targetRpe}) — quedó margen, se sugiere subir a ${suggestedWeightKg}kg${capNote}.`;

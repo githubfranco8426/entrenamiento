@@ -27,11 +27,14 @@ export interface SessionPayload {
   acwr: { ratio: number; zone: import("@/lib/analytics/acwr").AcwrZone | null } | null;
   nextRoutineLabel: string | null;
   programLabel?: string | null;
+  /** "Te toca subir", por routine_exercise_id. Opcional: las sesiones guardadas antes no la traen. */
+  loadSuggestions?: Record<string, import("@/lib/training/next-load").LoadSuggestion>;
 }
 export interface SessionRecord {
   userId: string; workoutId: string; payload: SessionPayload; queue: Operation[];
   drafts: Record<string, { weight: string; reps: string; rir: string }>;
   extraExerciseIds: string[]; nextIndexes: Record<string, number>;
+  acceptedSuggestions?: Record<string, boolean>;
   issue?: { message: string; conflict: boolean }; updatedAt: number;
 }
 export function blockIdentity(exerciseId: string, routineExerciseId: string | null) { return routineExerciseId ?? exerciseId; }

@@ -26,6 +26,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ExerciseExecutionDialog } from "@/components/exercises/exercise-execution-dialog";
+import { LoadSuggestionCard } from "@/components/workouts/load-suggestion-card";
+import type { LoadSuggestion } from "@/lib/training/next-load";
 import { WorkoutSummary } from "@/components/workouts/workout-summary";
 import { useRestTimer } from "@/components/workouts/rest-timer-context";
 import { useActiveWorkout } from "@/components/workouts/active-workout-context";
@@ -101,6 +103,7 @@ export function WorkoutSession({
   acwr,
   nextRoutineLabel,
   programLabel,
+  loadSuggestions,
   record,
 }: SessionPayload & { record: SessionRecord }) {
   const router = useRouter();
@@ -141,6 +144,15 @@ export function WorkoutSession({
     await enqueue(userId, workout.id, { kind: "log", setId: crypto.randomUUID(), exerciseId: block.exerciseId, routineExerciseId: block.routineExerciseId, targetSetId: target?.id ?? null, setIndex: index, completedAt: new Date().toISOString(), weightKg, reps, rpeActual }, block.key + ":" + index);
     restTimer.start(target?.rest_seconds ?? 90, block.exerciseName);
     void sync();
+  }
+  async function acceptSuggestion(block: Block, accepted: boolean) {
+    await changeSession(userId, workout.id, current => {
+      if (!current) return current;
+      current.acceptedSuggestions = { ...current.acceptedSuggestions, [block.key]: accepted };
+      // Los borradores de este ejercicio tapan el nuevo objetivo.
+      for (const key of Object.keys(current.drafts)) if (key.startsWith(block.key + ":")) delete current.drafts[key];
+      return current;
+    }).catch(() => toast.error("No se pudo guardar tu elección."));
   }
   async function updateSet(block: Block, setLogId: string, weightKg: number, reps: number, rpeActual: number) {
     await enqueue(userId, workout.id, { kind: "edit", setId: setLogId, weightKg, reps, rpeActual }, "edit:" + setLogId);
@@ -327,6 +339,9 @@ export function WorkoutSession({
             block={block}
             nextLogIndex={nextSetIndex(record, block.exerciseId, block.routineExerciseId)}
             ended={ended}
+            suggestion={loadSuggestions?.[block.key] ?? null}
+            suggestionAccepted={record.acceptedSuggestions?.[block.key] ?? false}
+            onSuggestionChange={(accepted) => void acceptSuggestion(block, accepted)}
             onLogSet={logSet}
             onUpdateSet={updateSet}
             onDeleteSet={deleteSet}
@@ -503,6 +518,9 @@ function ExerciseBlockCard({
   block,
   nextLogIndex,
   ended,
+  suggestion,
+  suggestionAccepted,
+  onSuggestionChange,
   onLogSet,
   onUpdateSet,
   onDeleteSet,
@@ -514,6 +532,9 @@ function ExerciseBlockCard({
   block: Block;
   nextLogIndex: number;
   ended: boolean;
+  suggestion: LoadSuggestion | null;
+  suggestionAccepted: boolean;
+  onSuggestionChange: (accepted: boolean) => void;
   onLogSet: (block: Block, weightKg: number, reps: number, rpeActual: number) => Promise<void>;
   onUpdateSet: (block: Block, setLogId: string, weightKg: number, reps: number, rpeActual: number) => Promise<void>;
   onDeleteSet: (block: Block, setLogId: string) => Promise<void>;
@@ -523,11 +544,18 @@ function ExerciseBlockCard({
   isActive: boolean;
 }) {
   const nextIndex = block.loggedSets.length;
-  const nextTarget = block.targetSets[nextIndex] ?? null;
+  const accepted = suggestionAccepted ? suggestion : null;
+  // Solo cambia lo que se muestra y se propone escribir: el plan guardado queda igual.
+  const targetSets = accepted
+    ? block.targetSets.map((t) =>
+        t.set_type === "warmup" ? t : { ...t, target_weight_kg: accepted.weightKg, target_reps_max: accepted.reps },
+      )
+    : block.targetSets;
+  const nextTarget = targetSets[nextIndex] ?? null;
   const allTargetsLogged = nextIndex >= block.targetSets.length;
   const rowCount = Math.max(block.targetSets.length, nextIndex + (ended ? 0 : 1)) + (allTargetsLogged ? extraRows : 0);
 
-  const headerTarget = nextTarget ?? block.targetSets[0] ?? null;
+  const headerTarget = nextTarget ?? targetSets[0] ?? null;
   const targetRir = headerTarget?.target_rpe != null ? Math.round(repsInReserve(headerTarget.target_rpe)) : null;
   const restLabel = formatRest(headerTarget?.rest_seconds ?? null);
 
@@ -573,6 +601,9 @@ function ExerciseBlockCard({
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-0 px-0 pb-0">
+        {suggestion && !ended && (
+          <LoadSuggestionCard suggestion={suggestion} accepted={suggestionAccepted} locked={nextIndex > 0} onChange={onSuggestionChange} />
+        )}
         {((block.cues && block.cues.length > 0) || block.biomechanicsNotes) && (
           <div className="flex flex-col gap-1.5 border-b border-border bg-primary/5 px-3 py-2">
             <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-primary">
@@ -609,11 +640,11 @@ function ExerciseBlockCard({
 
         {Array.from({ length: rowCount }, (_, i) => i).map((i) => {
           const loggedSet = block.loggedSets[i] ?? null;
-          const targetSet = block.targetSets[i] ?? null;
+          const targetSet = targetSets[i] ?? null;
           const status: "done" | "active" | "pending" = loggedSet ? "done" : i === nextIndex ? "active" : "pending";
           return (
             <SetRow
-              key={loggedSet?.id ?? (block.key + ":" + nextLogIndex + ":" + i)}
+              key={loggedSet?.id ?? (block.key + ":" + nextLogIndex + ":" + i + (accepted ? ":subir" : ""))}
               index={loggedSet?.set_index ?? (i === nextIndex ? nextLogIndex : i)}
               draftKey={block.key + ":" + nextLogIndex}
               status={ended && status === "active" ? "pending" : status}
